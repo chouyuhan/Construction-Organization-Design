@@ -1,4 +1,14 @@
 import pymupdf, os
+
+
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 root = r'E:\1_softwafe body\7_AI and LLM Agent\DataBank\workspace\Construction-Organization-Design'
 doc = pymupdf.open(os.path.join(root,'deliverables','施工组织设计.pdf'))
 for i in range(doc.page_count):

@@ -1,6 +1,16 @@
 # -*- coding: utf-8 -*-
 """图 6-5 外脚手架平面布置图；图 6-6 外脚手架剖面图（落地式 + 悬挑式）。"""
 import os
+
+
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -10,6 +20,7 @@ import numpy as np
 plt.rcParams['font.sans-serif'] = ['SimHei']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['svg.fonttype'] = 'none'
+plt.rcParams['svg.hashsalt'] = 'cod-2026'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, 'attachments', 'annex3')
@@ -23,7 +34,7 @@ def save(fig, name, title):
     # 图名由图注给出（Word 图注），图内不再重复标题
     p = os.path.join(OUT, name)
     fig.savefig(p + '.png', dpi=200, bbox_inches='tight', facecolor='white')
-    fig.savefig(p + '.svg', bbox_inches='tight', facecolor='white')
+    fig.savefig(p + '.svg', bbox_inches='tight', facecolor='white', metadata={'Date': None})
     plt.close(fig)
     print('saved', p)
 

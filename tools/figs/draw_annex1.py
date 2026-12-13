@@ -5,7 +5,16 @@
 全部按 1:1 实尺寸（mm）建模，同时导出 .dxf（AutoCAD/QCAD/LibreCAD 可编辑）与 .png（插 Word）。
 """
 import os
+
+
 import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dxf_lib as D

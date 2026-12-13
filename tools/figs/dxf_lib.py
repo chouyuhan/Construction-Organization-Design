@@ -7,6 +7,16 @@
   * 每个图同时导出 .dxf（可在 AutoCAD / LibreCAD / QCAD 中打开编辑）与 .png（插入 Word）。
 """
 import os
+
+
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

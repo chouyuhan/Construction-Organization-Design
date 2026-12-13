@@ -15,10 +15,19 @@
   * 数据以「只读快照」打进 exe；运行时若 exe 同目录或 --data-dir 有数据，优先用外部的。
 """
 import argparse
+
+
 import os
 import shutil
 import subprocess
 import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 
 APP_NAME = 'ConstructionHarness'
 
@@ -68,7 +77,7 @@ def stage_and_install():
     """把 exe 从「无完整性标签」的中转目录搬进 dist\\。
 
     背景（Windows 完整性级别）：
-      本仓库目录树可能带有一条 Low 完整性强制标签（Mandatory Label\Low）。
+      本仓库目录树可能带有一条 Low 完整性强制标签（Mandatory Label\\Low）。
       在带该标签的目录里新建的任何文件都会继承 Low 标签，于是 exe 一启动就以
       Low 完整性运行；而 Low 进程无权在 %TEMP%（Medium）下创建目录，
       PyInstaller onefile 的解包步骤就会失败，报

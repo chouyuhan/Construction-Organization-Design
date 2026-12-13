@@ -1,4 +1,14 @@
 import io, os, re, glob, json
+
+
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 root = r'E:\1_softwafe body\7_AI and LLM Agent\DataBank\workspace\Construction-Organization-Design'
 han = re.compile(r'[\u4e00-\u9fff]')
 tot_full = 0; tot_body = 0

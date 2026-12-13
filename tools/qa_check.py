@@ -6,6 +6,13 @@
 """
 import argparse, io, json, os, re, sys, glob
 
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
+
 CHAPTERS = [
     ("ch01", "第1章 编制依据", 1500),
     ("ch02", "第2章 工程概况", 2500),

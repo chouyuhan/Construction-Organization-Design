@@ -6,6 +6,16 @@
 用法：python tools/figs/fig_schedule.py
 """
 import os
+
+
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 import json
 import datetime as dt
 
@@ -17,6 +27,7 @@ from matplotlib.lines import Line2D
 plt.rcParams["font.sans-serif"] = ["SimHei"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["savefig.dpi"] = 200
+plt.rcParams["svg.hashsalt"] = "cod-2026"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -213,7 +224,7 @@ def fig41():
 
     p1 = os.path.join(OUT, "fig4-1.png")
     fig.savefig(p1, dpi=200, facecolor="white")
-    fig.savefig(p1.replace(".png", ".svg"), facecolor="white")
+    fig.savefig(p1.replace(".png", ".svg"), facecolor="white", metadata={"Date": None})
     plt.close(fig)
     print("saved", p1)
 
@@ -313,7 +324,7 @@ def fig42():
 
     p2 = os.path.join(OUT, "fig4-2.png")
     fig.savefig(p2, dpi=200, facecolor="white")
-    fig.savefig(p2.replace(".png", ".svg"), facecolor="white")
+    fig.savefig(p2.replace(".png", ".svg"), facecolor="white", metadata={"Date": None})
     plt.close(fig)
     print("saved", p2)
     print("mean=%.1f peak=%d@wk%d K=%.3f" % (mean, peak, ipk, peak / mean))
