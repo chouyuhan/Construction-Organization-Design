@@ -295,7 +295,7 @@ python tools\verify\count_words.py      # 逐章全文/正文两个口径 + 合�
 2. **`runs/` 只有 `.gitkeep`，没有 RunRecord**。`run_id` 只是字符串标识，无法反查模型版本、提示词、耗时或 Token 消耗。这是留痕缺陷，报告 4.2 节已如实列为不足。
 3. **`contracts/`、`agents/prompts/`、`data/sources/`、`data/evidence/` 同样只有 `.gitkeep`（占位，无内容）**。数据契约与证据索引目前以 `docs/写作规范与事实基线.md` 的表格形式存在，没有落成独立的契约文件。
 4. **报告第 5 章的两项「改进方向」是方案，不是已执行的实验**：严格对照实验（同任务下 Agent 独立完成 vs 人机协同的质量/耗时对比）没有做；独立红队评审没有做，只落地了规则化的 QA 脚本。文中已逐处标注「方案」。
-5. **`tools/verify/` 下 5 个脚本把仓库根写死成作者本机绝对路径**，换机器需要先改脚本里的 `root` 常量。它们是校核辅助工具，没有做参数化。
+5. ~~`tools/verify/` 下 5 个脚本把仓库根写死成作者本机绝对路径~~ —— 已修：5 个脚本改为从自身位置推导仓库根（`tools/verify/` 上两级），可用环境变量 `COD_ROOT` 覆盖。换机器直接能跑。
 6. **`tools/bin/` 的 D2 与 PlantUML 未入库**（体积 40 MB 以上，已在 `.gitignore` 中忽略）。它们是流程图渲染的备选方案，最终 12 张图全部由 matplotlib / ezdxf 出图，不依赖它们。
 7. **PDF 依赖本机 Microsoft Word**（`build_pdf.py` 走 Word COM，失败才回退 LibreOffice）。在 Linux CI 上只能做 QA 校验，无法复现 PDF。
 
