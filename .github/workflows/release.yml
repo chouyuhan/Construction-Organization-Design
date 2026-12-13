@@ -69,6 +69,22 @@ jobs:
 
       # PDF 不在 CI 里生成：build_pdf.py 依赖本机 Microsoft Word 的 COM 接口，
       # GitHub 托管 runner 上没有 Word。PDF 由本地生成后提交进仓库，这里直接上传现成文件。
+      # 资产名必须是 ASCII：action-gh-release 内部按 glob 处理文件名，中文名会被截断成
+      # default.pdf / Agent.pdf 这类不可读的名字，所以先复制成 ASCII 别名再上传。
+      - name: 准备发布资产（中文名转 ASCII）
+        shell: pwsh
+        run: |
+          $map = @{
+            'deliverables/施工组织设计.pdf'        = 'dist/Construction-Organization-Design.pdf'
+            'deliverables/Agent工作流使用报告.pdf' = 'dist/Agent-Workflow-Report.pdf'
+          }
+          foreach ($k in $map.Keys) {
+            if (-not (Test-Path $k)) { Write-Error "缺少交付物: $k"; exit 1 }
+            Copy-Item $k $map[$k] -Force
+            $f = Get-Item $map[$k]
+            Write-Host ('{0} -> {1}  {2:N0} B' -f $k, $map[$k], $f.Length)
+          }
+
       - name: 创建 Release 并上传资产
         uses: softprops/action-gh-release@v2
         with:
@@ -76,7 +92,7 @@ jobs:
           files: |
             dist/ConstructionHarness.exe
             dist/ConstructionHarness.exe.sha256
-            deliverables/施工组织设计.pdf
-            deliverables/Agent工作流使用报告.pdf
+            dist/Construction-Organization-Design.pdf
+            dist/Agent-Workflow-Report.pdf
           generate_release_notes: true
           fail_on_unmatched_files: false
