@@ -34,7 +34,7 @@
 
 ## 30 秒上手
 
-1. 下载 [`dist/ConstructionHarness.exe`](dist/ConstructionHarness.exe)（11,650,400 B，约 11.1 MiB，单文件，免安装，不联网）。
+1. 取 exe（二选一）：仓库内直接下 [`dist/ConstructionHarness.exe`](dist/ConstructionHarness.exe)（11,650,400 B，约 11.1 MiB）；或从 [Releases](https://github.com/chouyuhan/Construction-Organization-Design/releases/latest) 下 CI 打包版（11,408,025 B，附 `.sha256` 可校验）。两者功能一致，单文件、免安装、不联网。
 2. 双击运行。程序自动在 `127.0.0.1:8765` 起本地服务，并用默认浏览器打开页面（端口被占用则自动顺延 8766、8767 …，最多试 20 个）。
 3. 页面顶部是状态机进度条（INTAKE → FACTBASE → CONFLICT → STANDARDS → OUTLINE → DRAFT → QA → ASSEMBLE → EXPORTED），左侧六个视图：
 
@@ -165,8 +165,8 @@ Construction-Organization-Design/
 | `docs/模板支架计算书.md` | 附件2 的支架验算过程（立杆稳定、次楞、主楞、扣件抗滑） | 6,138 B |
 | `deliverables/施工组织设计.docx` | 成品 Word（封面 + 目录域 + 8 章 + 5 附件） | 2,373,353 B |
 | `deliverables/施工组织设计.pdf` | 成品 PDF，逐页目视校核过 | 2,604,100 B / 125 页 |
-| `deliverables/Agent工作流使用报告.docx` | 报告成品 Word | 60,849 B |
-| `deliverables/Agent工作流使用报告.pdf` | 报告成品 PDF | 506,767 B / 18 页 |
+| `deliverables/Agent工作流使用报告.docx` | 报告成品 Word | 62,322 B |
+| `deliverables/Agent工作流使用报告.pdf` | 报告成品 PDF | 568,133 B / 18 页 |
 | `dist/ConstructionHarness.exe` | 离线工作台单文件 exe | 11,650,400 B（约 11.1 MiB） |
 | `qa/qa_report.json` | 质量校验结果（每章问题清单 + 全局一致性） | 21,417 B |
 
@@ -287,8 +287,8 @@ python tools\verify\count_words.py      # 逐章全文/正文两个口径 + 合�
 诚实列在下面，不藏：
 
 1. **exe 端的 QA 规则与脚本端曾不一致**。`tools/qa_check.py` 早已加上「废止/替代/作废/不再执行」否定语境白名单，但打包进 exe 的 `server.py` 一度只查字数与贡献标注，导致 exe 页面显示 3 条脚本端并不存在的误报；同时行号按剥离 front-matter 后的正文计算，ch01 报「第 95 行」而实际在文件第 104 行（差 9 行 = front-matter 行数）。两处缺陷已定位并修复（规则表对齐 + 行号偏移补偿），`/api/chapters` 复测 ch01 问题数为 0、行号等于文件真实行号。
-2. **`runs/` 为空，没有 RunRecord**。`run_id` 只是字符串标识，无法反查模型版本、提示词、耗时或 Token 消耗。这是留痕缺陷，报告 4.2 节已如实列为不足。
-3. **`contracts/`、`agents/prompts/`、`data/sources/`、`data/evidence/` 同样只有 `.gitkeep`**。数据契约与证据索引目前以 `docs/写作规范与事实基线.md` 的表格形式存在，没有落成独立的契约文件。
+2. **`runs/` 只有 `.gitkeep`，没有 RunRecord**。`run_id` 只是字符串标识，无法反查模型版本、提示词、耗时或 Token 消耗。这是留痕缺陷，报告 4.2 节已如实列为不足。
+3. **`contracts/`、`agents/prompts/`、`data/sources/`、`data/evidence/` 同样只有 `.gitkeep`（占位，无内容）**。数据契约与证据索引目前以 `docs/写作规范与事实基线.md` 的表格形式存在，没有落成独立的契约文件。
 4. **报告第 5 章的两项「改进方向」是方案，不是已执行的实验**：严格对照实验（同任务下 Agent 独立完成 vs 人机协同的质量/耗时对比）没有做；独立红队评审没有做，只落地了规则化的 QA 脚本。文中已逐处标注「方案」。
 5. **`tools/verify/` 下 5 个脚本把仓库根写死成作者本机绝对路径**，换机器需要先改脚本里的 `root` 常量。它们是校核辅助工具，没有做参数化。
 6. **`tools/bin/` 的 D2 与 PlantUML 未入库**（体积 40 MB 以上，已在 `.gitignore` 中忽略）。它们是流程图渲染的备选方案，最终 12 张图全部由 matplotlib / ezdxf 出图，不依赖它们。
@@ -327,7 +327,7 @@ python tools\verify\count_words.py      # 逐章全文/正文两个口径 + 合�
 | [`docs/写作规范与事实基线.md`](docs/写作规范与事实基线.md) | 唯一权威：32 条事实、9 条裁定、40 条规范、写作与图表规范 |
 | [`docs/章节大纲.md`](docs/章节大纲.md) | 各章节结构与字数下限 |
 | [`docs/环境与依赖.md`](docs/环境与依赖.md) | Python 依赖版本、中文字体、Word COM、验证脚本用法 |
-| [`docs/GitHub使用说明.md`](docs/GitHub使用说明.md) | 推送、分支、Actions、Release、LFS、排错 |
+| [`docs/GitHub使用说明.md`](docs/GitHub使用说明.md) | 推送、分支、Actions、Release、LFS、排错、**仓库优化清单（About / topics / 社交预览 / 合并策略 / 分支保护）** |
 | [`apps/harness/README.md`](apps/harness/README.md) | 工作台参数、HTTP 接口、打包、常见问题 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 分支、提交、PR 检查清单、代码与图件规范 |
 | [`chapters/report_agent.md`](chapters/report_agent.md) | Agent 工作流使用报告（架构、性能边界、贡献比例、不足） |

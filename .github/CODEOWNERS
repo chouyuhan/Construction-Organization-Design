@@ -1,0 +1,23 @@
+# CODEOWNERS —— 按最后匹配生效，所以具体路径写在后面
+# 单人仓库：作用是「改这些目录会自动请求 owner review」，起提醒作用。
+# 多人协作时把对应人的 GitHub 用户名换进去（见 docs/GitHub使用说明.md 7.3）。
+
+# 默认：组长兜底
+*                       @chouyuhan
+
+# 正文与事实基线
+/chapters/              @chouyuhan
+/docs/                  @chouyuhan
+/data/                  @chouyuhan
+/qa/                    @chouyuhan
+
+# 图件与绘图脚本
+/attachments/           @chouyuhan
+/tools/figs/            @chouyuhan
+
+# 工作台与打包
+/apps/harness/          @chouyuhan
+/dist/                  @chouyuhan
+
+# 仓库配置本身
+/.github/               @chouyuhan

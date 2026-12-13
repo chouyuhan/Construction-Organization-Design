@@ -49,7 +49,7 @@
 
 ### 2.1 本地已有仓库的情况
 
-本仓库本地已 `git init` 并配好 `origin`，当前 `main` 分支还没有任何提交。首次推送：
+本仓库**已完成首次推送**：`main` 上有 4 个提交、3 个 tag（`v1.0.0`、`v1.0.1`、`v1.0.2`），`origin` 指向 <https://github.com/chouyuhan/Construction-Organization-Design.git>。下面这段是**从零重建**时的做法（换机器、重新初始化时用），日常改动用第三节的流程。
 
 ```powershell
 cd "E:\1_softwafe body\7_AI and LLM Agent\DataBank\workspace\Construction-Organization-Design"
@@ -227,8 +227,8 @@ git branch -d fix/基坑深度-5.45
 | --- | --- | --- |
 | `deliverables/施工组织设计.docx` | 2,373,353 B（约 2.26 MB） | **直接入库** |
 | `deliverables/施工组织设计.pdf` | 2,604,100 B（约 2.48 MB） | **直接入库** |
-| `deliverables/Agent工作流使用报告.docx` | 60,849 B | 直接入库 |
-| `deliverables/Agent工作流使用报告.pdf` | 506,767 B | 直接入库 |
+| `deliverables/Agent工作流使用报告.docx` | 62,322 B | 直接入库 |
+| `deliverables/Agent工作流使用报告.pdf` | 568,133 B | 直接入库 |
 | `dist/ConstructionHarness.exe` | 11,650,400 B（约 11.1 MiB） | **直接入库**，同时作为 Release 资产 |
 | `attachments/**/*.png` | 12 张共 2,427,865 B | 直接入库（正文要引用，必须能预览） |
 | `tools/bin/`（D2、PlantUML） | 40 MB 以上 | **不入库**，`.gitignore` 已忽略 |
@@ -360,7 +360,7 @@ jobs:
 
 ### 5.2 release.yml 的关键设计
 
-`release.yml` 的骨架：
+`release.yml` 的骨架（与仓库里的文件一致，省略了注释）：
 
 ```yaml
 name: Release
@@ -369,6 +369,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "已存在的 tag（如 v1.0.1）；留空则使用当前 ref"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -390,8 +395,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyinstaller
       - name: 发布前质量校验
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
         run: python tools/qa_check.py
       - name: 打包单文件 exe
+        env:
+          PYTHONIOENCODING: utf-8
         run: python apps/harness/backend/build_exe.py
       - name: 校验产物存在
         shell: pwsh
@@ -402,14 +412,26 @@ jobs:
         run: |
           $h = (Get-FileHash dist/ConstructionHarness.exe -Algorithm SHA256).Hash
           $h | Out-File -Encoding ascii dist/ConstructionHarness.exe.sha256
+      - name: 准备发布资产（中文名转 ASCII）
+        shell: pwsh
+        run: |
+          $map = @{
+            'deliverables/施工组织设计.pdf'        = 'dist/Construction-Organization-Design.pdf'
+            'deliverables/Agent工作流使用报告.pdf' = 'dist/Agent-Workflow-Report.pdf'
+          }
+          foreach ($k in $map.Keys) {
+            if (-not (Test-Path $k)) { Write-Error "缺少交付物: $k"; exit 1 }
+            Copy-Item $k $map[$k] -Force
+          }
       - name: 创建 Release 并上传资产
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
             dist/ConstructionHarness.exe
             dist/ConstructionHarness.exe.sha256
-            deliverables/施工组织设计.pdf
-            deliverables/Agent工作流使用报告.pdf
+            dist/Construction-Organization-Design.pdf
+            dist/Agent-Workflow-Report.pdf
           generate_release_notes: true
           fail_on_unmatched_files: false
 ```
@@ -422,8 +444,46 @@ jobs:
 - `fail_on_unmatched_files: false`：PDF 是本地生成后提交的，若某次提交漏了某份 PDF，不希望整条发布流水线因为「文件不存在」而失败——先出包，再人工补 PDF。
 - PDF 不在 CI 里生成——`build_pdf.py` 依赖本机 Microsoft Word 的 COM 接口，GitHub 托管 runner 上没有 Word。所以 PDF 是本地生成后提交进仓库，Release 直接上传现成文件。
 - 中文字体：CI 上不跑绘图脚本，就不存在「豆腐块」问题；若将来要在 CI 出图，必须先在 runner 上装 `fonts-wqy-zenhei` 或把 `SimHei` 提交进仓库（见第十节 Q5）。
+- `workflow_dispatch` 带 `tag` 输入：tag 推上去之后若发现工作流本身有问题，**不用删 tag**（`git tag -d` 会改写远端历史观感，也容易被误当成篡改），直接在 Actions 页面手动 Run workflow 填已有 tag 即可重跑。
 
-### 5.3 本地模拟 CI
+### 5.3 两次真实的 CI 失败（都已修复，留作教训）
+
+**第一次：`v1.0.0` → 第 5 步「发布前质量校验」failure，后续步骤全 skipped。**
+
+报错在 GitHub 侧看不到（job logs API 对无 token 的匿名请求返回 403），只能本地复现：
+
+```powershell
+$env:PYTHONIOENCODING = 'cp1252'   # windows-latest 的 Python stdout 默认编码
+python tools\qa_check.py
+# UnicodeEncodeError: 'charmap' codec can't encode characters in position 0-1:
+# character maps to <undefined>
+```
+
+原因：`qa_check.py` 的摘要行是中文（`print('章节 %d/%d  汉字 %d …')`），Windows runner 的控制台代码页不是 UTF-8，`print` 直接抛异常，脚本以非 0 退出——**不是 QA 不通过，是打印不出来**。
+
+修法（两层保险）：
+
+1. 17 个脚本统一在 `import sys` 之后加：
+
+   ```python
+   try:
+       sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+       sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+   except Exception:
+       pass
+   ```
+
+2. 工作流里再显式设 `PYTHONIOENCODING: utf-8`、`PYTHONUTF8: "1"`。
+
+**判断准则**：脚本要跨平台跑，就不要指望「终端是 UTF-8」。凡是 `print` 中文的脚本，第一件事是 reconfigure。
+
+**第二次：`v1.0.1` 打包成功、Release 也建出来了，但资产名变成 `default.pdf` / `Agent.pdf`。**
+
+原因：`softprops/action-gh-release` 的 `files` 是**按 glob 展开**的，中文文件名在展开/上传环节被截断成默认名。修法是先复制成 ASCII 别名再上传（见 5.2 的 `准备发布资产` 步骤）。
+
+**判断准则**：凡是跨工具链传递的文件名（Release 资产、artifact 名、Docker tag），一律用 ASCII。中文留给正文与提交信息。
+
+### 5.4 本地模拟 CI
 
 推之前先自己跑一遍，比等 Actions 快得多：
 
@@ -446,15 +506,19 @@ if ($LASTEXITCODE -ne 0) { Write-Error 'QA 未通过，不要推送' }
 | MINOR | 新增章节、新增附件、新增工作台视图 | `v1.1.0`：新增附件5 平面布置图 |
 | PATCH | 修错、改口径、重出图、重新打包 | `v1.0.1`：修正基坑深度笔误 |
 
-### 6.2 v1.0.0 应包含的资产
+### 6.2 一个 Release 应包含的资产
 
-| 资产 | 来源 | 说明 |
+Release 里的**资产名必须是 ASCII**：`action-gh-release` 内部按 glob 展开 `files`，中文名会被截断（`施工组织设计.pdf` 变成 `default.pdf`、`Agent工作流使用报告.pdf` 变成 `Agent.pdf`，v1.0.1 就是这样）。所以工作流里先把两份 PDF 复制成 ASCII 别名再上传：
+
+| 资产（Release 上的名字） | 来源 | 说明 |
 | --- | --- | --- |
-| `ConstructionHarness.exe` | `dist/` | 单文件工作台，11,650,400 B（约 11.1 MiB） |
+| `ConstructionHarness.exe` | `dist/` | 单文件工作台，CI 打包 11,408,025 B（本地打包 11,650,400 B，见下） |
 | `ConstructionHarness.exe.sha256` | 打包后计算 | 校验值，防止下载损坏或被篡改 |
-| `施工组织设计.pdf` | `deliverables/` | 125 页，2,604,100 B |
-| `Agent工作流使用报告.pdf` | `deliverables/` | 18 页，506,767 B |
+| `Construction-Organization-Design.pdf` | `deliverables/施工组织设计.pdf` | 125 页，2,604,100 B |
+| `Agent-Workflow-Report.pdf` | `deliverables/Agent工作流使用报告.pdf` | 18 页，568,133 B |
 | 源码 zip / tar.gz | GitHub 自动 | 点 tag 即可下载 |
+
+> **为什么 CI 的 exe 比本地小 242 KB？** 本地打包用的是本机 Python 3.12.14（带全套已装依赖），CI 是干净的 3.12 + 仅 `pyinstaller`，被 PyInstaller 判定为「需要」的模块集合略有差异。两者功能一致——已实测 CI 产物：`/api/meta` 返回 `chapters=12 words=76770 facts=32 conflicts=9 standards=40 errors=0 warnings=0 attachments=24`，`/api/chapters` 12 章 issue 合计 0。**分发用哪个都行**；要逐字节一致就固定用 Release 里的那个（带 `.sha256` 可校验）。
 
 ### 6.3 打 tag 与生成校验值
 
@@ -892,6 +956,117 @@ git push origin main --tags
 
 推送 tag 后 `release.yml` 自动开始打包并创建 Release。到 Actions 页面看进度，绿勾即发布完成。
 
+---
+
+## 十二、仓库优化清单（照着点一遍）
+
+代码推上去只是「有仓库」，下面这些是把仓库从「能看」变成「好用」的动作。全部在网页上点，**一次性做完约 15 分钟**。
+
+### 12.1 About 面板：description 与 topics
+
+位置：仓库首页右上角 **⚙️ About**。
+
+**Description**（一句话，会出现在搜索结果与社交预览里，上限 350 字符）——直接粘：
+
+```text
+用 Agent 工作流（DeepSeek Harness · Agent Teams）生成《施工组织设计》：8 章正文 + 5 个附件 + 12 张工程图 + 本地工作台单文件 exe。GB/T 50502-2009。
+```
+
+**Topics**（小写、连字符，最多 20 个，决定别人能不能搜到你）——逐个粘：
+
+```text
+construction-organization-design
+agent-workflow
+multi-agent
+deepseek-harness
+gb-t-50502
+construction-management
+civil-engineering
+python
+pyinstaller
+markdown
+docx
+matplotlib
+ezdxf
+chinese
+course-project
+offline-first
+single-file-exe
+quality-assurance
+reproducible-build
+documentation
+```
+
+**Website**：留空，或填 `https://github.com/chouyuhan/Construction-Organization-Design/releases/latest`（让人直接落到 Release）。
+
+> topics 的作用不是好看：GitHub 的搜索会按 topic 归类，`construction-organization-design` 与 `agent-workflow` 这两个词是本仓库唯二有区分度的入口。
+
+### 12.2 社交预览图
+
+位置：**Settings → General → Social preview**。默认是 GitHub 自动生成的灰底文字卡，分享到微信/群里很难看。
+
+仓库里已经备好一张 1280×640 的成品：[`docs/assets/social-preview.png`](assets/social-preview.png)，由 [`tools/figs/make_social_preview.py`](../tools/figs/make_social_preview.py) 生成（改了数字要重出就重跑它）。上传即可。
+
+### 12.3 Features 开关
+
+位置：**Settings → General → Features**。
+
+| 开关 | 建议 | 理由 |
+| --- | --- | --- |
+| Issues | **开** | 章节评审、口径纠错都靠它，`.github/ISSUE_TEMPLATE/` 三个模板已就位 |
+| Projects | 按需 | 想用看板管「8 章 × 4 人」就开，单人可关 |
+| Discussions | **关** | 课程作业没有社区讨论需求，开了只会分散入口 |
+| Wiki | **关** | 文档已经全在 `docs/`，Wiki 会变成第二份真相 |
+| Sponsorships | 关 | — |
+| Preserve this repository | 关 | 那是给北极代码库用的 |
+
+### 12.4 合并策略
+
+位置：**Settings → General → Pull Requests**。
+
+| 项 | 建议 | 理由 |
+| --- | --- | --- |
+| Allow merge commits | 关 | 历史里全是「Merge pull request #3」，`git log --oneline` 就没法看了 |
+| Allow squash merging | **开**（设默认） | 一个 PR 压成一个提交，正文与图件改动的边界清楚 |
+| Allow rebase merging | 开 | 单文件小改动用它更干净 |
+| Automatically delete head branches | **开** | 免得攒一堆 `fix-xxx` 分支 |
+
+### 12.5 分支保护（Rulesets）
+
+位置：**Settings → Rules → Rulesets → New branch ruleset**。
+
+单人仓库不必强求 PR 流程，但**必须挡住「QA 没过还推 main」**：
+
+| 设置 | 值 |
+| --- | --- |
+| Target branches | `main`（Add target → Include default branch） |
+| Enforcement status | Active |
+| Require a pull request before merging | **不开**（单人会很烦）；四人协作时再开，Required approvals = 1 |
+| Require status checks to pass | **开**，勾 `qa`（就是 `.github/workflows/qa.yml` 的 job 名） |
+| Block force pushes | **开** |
+
+> 注意：`qa` 这个 check 只有在**至少跑过一次**之后才会出现在候选列表里。所以顺序是「先推一次 → 等 Actions 绿 → 再回来勾」。
+
+### 12.6 安全开关
+
+位置：**Settings → Code security**。详细说明见 9.2，这里只列结论：**Secret scanning 开、Push protection 开**，其余按需。
+
+### 12.7 做完之后怎么确认
+
+四条都能在 30 秒内自查：
+
+| 检查项 | 期望结果 |
+| --- | --- |
+| 仓库首页顶部 | 出现 description、topics 小标签、社交预览图（把链接粘到微信里看缩略图最直观） |
+| Actions 页 | `QA` 与 `Release` 两个 workflow 都在，最近一次是绿勾 |
+| Releases 页 | `v1.0.2` 有 4 个资产：2 份 PDF + exe + `.sha256` |
+| 克隆体积 | `git clone --depth 1` 应在 15 MB 量级；全量 clone 约 25 MB（历史里带二进制） |
+
+```powershell
+# 全量克隆后核对体积
+git clone https://github.com/chouyuhan/Construction-Organization-Design.git _clone
+cd _clone; git count-objects -vH
+```
 ---
 
 ## 附录：常用命令速查
