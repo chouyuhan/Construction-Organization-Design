@@ -233,7 +233,7 @@ git branch -d fix/基坑深度-5.45
 | `attachments/**/*.png` | 12 张共 2,427,865 B | 直接入库（正文要引用，必须能预览） |
 | `tools/bin/`（D2、PlantUML） | 40 MB 以上 | **不入库**，`.gitignore` 已忽略 |
 
-结论：**本仓库不需要 Git LFS**。全部入库文件都在 12 MB 以内，远低于 GitHub 单文件 100 MB 硬上限与 50 MB 警告线；仓库总体积预计 25 MB 左右，普通 clone 即可。
+结论：**本仓库不需要 Git LFS**。全部入库文件都在 12 MB 以内，远低于 GitHub 单文件 100 MB 硬上限与 50 MB 警告线；实测工作树 95 个文件合计 **21,678,075 B（20.67 MiB）**，普通 clone 即可。
 
 ### 4.2 什么情况下才启用 LFS
 
@@ -1060,13 +1060,17 @@ documentation
 | 仓库首页顶部 | 出现 description、topics 小标签、社交预览图（把链接粘到微信里看缩略图最直观） |
 | Actions 页 | `QA` 与 `Release` 两个 workflow 都在，最近一次是绿勾 |
 | Releases 页 | `v1.0.2` 有 4 个资产：2 份 PDF + exe + `.sha256` |
-| 克隆体积 | `git clone --depth 1` 应在 15 MB 量级；全量 clone 约 25 MB（历史里带二进制） |
+| 克隆体积 | 工作树 **20.67 MiB / 95 个文件**（实测：`git ls-tree` 全部 blob 字节数求和 21,678,075 B）；其中 `dist/` 11.1 MiB、`deliverables/` 5.3 MiB、`attachments/` 3.4 MiB |
 
 ```powershell
-# 全量克隆后核对体积
-git clone https://github.com/chouyuhan/Construction-Organization-Design.git _clone
-cd _clone; git count-objects -vH
+# 核对远端工作树体积（不需要先 clone）
+$h = @{ 'User-Agent' = 'ps' }
+$t = Invoke-RestMethod "https://api.github.com/repos/chouyuhan/Construction-Organization-Design/git/trees/main?recursive=1" -Headers $h
+$b = $t.tree | Where-Object { $_.type -eq 'blob' }
+'blobs={0}  bytes={1:N0}  ({2:N2} MiB)' -f $b.Count, ($b | Measure-Object size -Sum).Sum, (($b | Measure-Object size -Sum).Sum/1MB)
 ```
+
+> 二进制占了 96% 的体积（exe 11.1 MiB + 4 份 docx/pdf 5.3 MiB + 27 个图件 3.4 MiB），Markdown 与脚本合计不到 1 MiB。这也是不需要 Git LFS 的原因：单文件最大 11.1 MiB，远低于 GitHub 的 100 MiB 硬限制，`git clone` 一次 20 MiB 在现代网络下几秒即可。
 ---
 
 ## 附录：常用命令速查
