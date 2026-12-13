@@ -1,0 +1,25 @@
+# 统一换行，避免 Windows 与 Linux 协作时整文件 diff
+* text=auto eol=lf
+
+# Windows 批处理与 PowerShell 保持 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制资源不做文本转换，也不参与 diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.exe binary
+*.dxf text eol=crlf
+
+# GitHub 语言统计：把生成物排除，让 Python 占比反映真实代码量
+dist/* linguist-vendored
+deliverables/* linguist-vendored
+attachments/**/*.svg linguist-vendored
+*.dxf linguist-vendored

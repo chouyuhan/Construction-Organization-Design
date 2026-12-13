@@ -1,0 +1,78 @@
+name: QA
+
+# 文本质量校验：L1 结构 + L2 一致性。
+# tools/qa_check.py 的退出码即结论——PASS 返回 0，有 error 返回 1，CI 因此自然红/绿。
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+# 同一分支的新推送取消上一次未跑完的校验，省 runner 时间
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: 文本质量校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # qa_check.py 只用标准库，本身不需要任何依赖。
+      # 装 ezdxf / matplotlib 是为了额外验证绘图脚本能被 import，而不是语法写错。
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install ezdxf matplotlib python-docx pymupdf
+
+      - name: 依赖可导入
+        run: |
+          python -c "import ezdxf, matplotlib, docx, pymupdf; print('deps ok')"
+
+      - name: 脚本语法检查
+        run: python -m compileall -q tools apps
+
+      - name: 文本质量校验
+        run: python tools/qa_check.py
+
+      # 校验失败时也要拿到报告，否则只能靠日志猜哪一条规则命中
+      - name: 上传校验报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: qa/qa_report.json
+          if-no-files-found: warn
+
+      - name: 校验摘要
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('qa/qa_report.json')
+          if not p.exists():
+              print('未生成 qa_report.json')
+              raise SystemExit(0)
+          r = json.loads(p.read_text(encoding='utf-8'))
+          print('章节 %d/%d  汉字 %d  错误 %d  警告 %d  结论 %s' % (
+              r['chapters_present'], r['chapter_count'], r['total_words'],
+              r['errors'], r['warnings'], 'PASS' if r['passed'] else 'FAIL'))
+          for c in r['chapters']:
+              for i in c['issues']:
+                  print('  [%s] %s %s' % (i['level'], c['id'], i['detail']))
+          for i in r['global_issues']:
+              print('  [全局][%s] %s' % (i['level'], i['detail']))
+          PY

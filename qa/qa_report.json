@@ -1,0 +1,928 @@
+{
+ "generated_by": "tools/qa_check.py",
+ "chapter_count": 11,
+ "chapters_present": 11,
+ "total_words": 68065,
+ "errors": 0,
+ "warnings": 0,
+ "passed": true,
+ "chapters": [
+  {
+   "id": "ch01",
+   "title": "第1章 编制依据",
+   "path": "chapters\\ch01.md",
+   "exists": true,
+   "words": 4474,
+   "min_words": 1500,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 1 章 编制依据"
+    },
+    {
+     "level": 2,
+     "title": "1.1 编制说明"
+    },
+    {
+     "level": 2,
+     "title": "1.2 合同与文件依据"
+    },
+    {
+     "level": 2,
+     "title": "1.3 规范、标准与图集依据"
+    },
+    {
+     "level": 2,
+     "title": "1.4 企业管理体系文件与类似工程经验"
+    },
+    {
+     "level": 2,
+     "title": "1.5 编制中的版本核对说明"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [],
+   "tables": [
+    "表 1-1 编制依据一览表",
+    "表 1-1 中第 28、29、30 项为强制性工程建设规范，其全部条文必须严格执行，与同领域推荐性标准不一致时以强制性规范为准；第 37、38 项为行政管理规定，是本工程危大工程清单编制与专家论证程序的直接依据，第 8.2 节按此逐项落实。"
+   ],
+   "frontmatter": {
+    "chapter": "1",
+    "title": "编制依据",
+    "contribution": "H+A",
+    "agents": "[A05]",
+    "skills": "[编制依据梳理, 规范版本核对]",
+    "run_id": "RUN-20261213-003",
+    "words": "2683"
+   }
+  },
+  {
+   "id": "ch02",
+   "title": "第2章 工程概况",
+   "path": "chapters\\ch02.md",
+   "exists": true,
+   "words": 4925,
+   "min_words": 2500,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 2 章 工程概况"
+    },
+    {
+     "level": 2,
+     "title": "2.1 工程建设概况"
+    },
+    {
+     "level": 2,
+     "title": "2.2 建筑设计概况"
+    },
+    {
+     "level": 2,
+     "title": "2.3 结构设计概况"
+    },
+    {
+     "level": 2,
+     "title": "2.4 地下车库与基坑工程概况"
+    },
+    {
+     "level": 2,
+     "title": "2.5 建设场地条件"
+    },
+    {
+     "level": 2,
+     "title": "2.6 施工条件与特点"
+    },
+    {
+     "level": 2,
+     "title": "2.7 主要工程量"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [],
+   "tables": [
+    "表 2-1 工程建设概况表",
+    "表 2-3 建设场地地质与气象条件",
+    "表 2-2 主要工程量一览表"
+   ],
+   "frontmatter": {
+    "chapter": "2",
+    "title": "工程概况",
+    "contribution": "H+A",
+    "agents": "[A05]",
+    "skills": "[工程概况提取, 冲突核验, 工程量复核]",
+    "run_id": "RUN-20261213-003",
+    "words": "3617"
+   }
+  },
+  {
+   "id": "ch03",
+   "title": "第3章 施工部署",
+   "path": "chapters\\ch03.md",
+   "exists": true,
+   "words": 9513,
+   "min_words": 4000,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 3 章 施工部署"
+    },
+    {
+     "level": 2,
+     "title": "3.1 施工目标"
+    },
+    {
+     "level": 2,
+     "title": "3.2 施工总体安排与流程"
+    },
+    {
+     "level": 2,
+     "title": "3.3 施工段划分"
+    },
+    {
+     "level": 2,
+     "title": "3.4 施工方法与机械选择"
+    },
+    {
+     "level": 2,
+     "title": "3.5 重点难点分析与对策"
+    },
+    {
+     "level": 2,
+     "title": "3.6 管理组织机构"
+    },
+    {
+     "level": 2,
+     "title": "3.7 施工部署的动态调整机制"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [
+    [
+     "图 3-1 施工总体流程图",
+     "../attachments/annex4/fig3-1.png"
+    ],
+    [
+     "图 3-2 施工段划分图",
+     "../attachments/annex4/fig3-2.png"
+    ],
+    [
+     "图 3-3 项目管理组织机构图",
+     "../attachments/annex4/fig3-3.png"
+    ]
+   ],
+   "tables": [
+    "表 3-1 施工目标一览表",
+    "表 3-2 主要施工机械配置表",
+    "表 3-2 中塔吊与施工电梯按「第 18 周起分批」进场，是因为 Ⅰ 段与 Ⅱ 段主体施工相隔 4 周，塔吊无须一次到齐；若 6 台同时进场，场地内将无位置安装，且设备租赁费提前发生。混凝土泵 2 台加 1 台备用，备用机不进场、在租赁商处待命，一旦主机故障 8 h 内调运到位，这一安排既保证连续性又避免闲置成本。"
+   ],
+   "frontmatter": {
+    "chapter": "3",
+    "title": "施工部署",
+    "contribution": "H+A",
+    "agents": "[A05]",
+    "skills": "[施工部署编排, 施工段划分, 机械选型比选]",
+    "run_id": "RUN-20261213-003",
+    "words": "8076"
+   }
+  },
+  {
+   "id": "ch04",
+   "title": "第4章 施工进度计划",
+   "path": "chapters\\ch04.md",
+   "exists": true,
+   "words": 6070,
+   "min_words": 2500,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 4 章 施工进度计划"
+    },
+    {
+     "level": 2,
+     "title": "4.1 进度计划编制原则与依据"
+    },
+    {
+     "level": 2,
+     "title": "4.2 总进度计划安排"
+    },
+    {
+     "level": 2,
+     "title": "4.3 关键线路分析"
+    },
+    {
+     "level": 2,
+     "title": "4.4 施工进度保证措施"
+    },
+    {
+     "level": 2,
+     "title": "4.5 进度动态控制与纠偏"
+    },
+    {
+     "level": 2,
+     "title": "4.6 劳动力动态曲线说明"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [
+    [
+     "图 4-1 施工总进度计划横道图（单位：周）",
+     "../attachments/annex4/fig4-1.png"
+    ],
+    [
+     "图 4-2 劳动力动态曲线",
+     "../attachments/annex4/fig4-2.png"
+    ]
+   ],
+   "tables": [
+    "表 4-1 逐项列出 61 项工作包的起止周、持续周数、开始与完成日期及关键工作标记，与 `data/project/schedule.json` 完全一致，也与图 4-1 的纵轴逐行对应。表中「★」表示关键工作，其总时差为零，任何延误都直接传递至竣工日期。",
+    "表 4-1 主要分部分项工程工期安排"
+   ],
+   "frontmatter": {
+    "chapter": "4",
+    "title": "施工进度计划",
+    "contribution": "H+A",
+    "agents": "[A06]",
+    "skills": "[进度计划编排, 关键线路分析, 资源均衡]",
+    "run_id": "RUN-20261213-004",
+    "words": "4868"
+   }
+  },
+  {
+   "id": "ch05",
+   "title": "第5章 施工准备与资源配置计划",
+   "path": "chapters\\ch05.md",
+   "exists": true,
+   "words": 6314,
+   "min_words": 2500,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 5 章 施工准备与资源配置计划"
+    },
+    {
+     "level": 2,
+     "title": "5.1 施工准备工作"
+    },
+    {
+     "level": 2,
+     "title": "5.2 技术准备计划表"
+    },
+    {
+     "level": 2,
+     "title": "5.3 劳动力配置计划"
+    },
+    {
+     "level": 2,
+     "title": "5.4 主要材料及周转材料计划"
+    },
+    {
+     "level": 2,
+     "title": "5.5 施工机械与检测计量器具计划"
+    },
+    {
+     "level": 2,
+     "title": "5.6 资源动态管理与节材措施"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [],
+   "tables": [
+    "表 5-2 劳动力需用量计划（单位：人）",
+    "表 5-1 主要材料及周转材料计划",
+    "表 5-3 施工机械设备及检测计量器具计划"
+   ],
+   "frontmatter": {
+    "chapter": "5",
+    "title": "施工准备与资源配置计划",
+    "contribution": "H+A",
+    "agents": "[A07]",
+    "skills": "[施工准备计划, 资源需求计划, 节材与绿色施工]",
+    "run_id": "RUN-20261213-005",
+    "words": "3875"
+   }
+  },
+  {
+   "id": "ch06_1_基坑支护",
+   "title": "6.1 基坑支护施工",
+   "path": "chapters\\ch06_1_基坑支护.md",
+   "exists": true,
+   "words": 7121,
+   "min_words": 3500,
+   "sections": [
+    {
+     "level": 1,
+     "title": "6.1 基坑支护施工"
+    },
+    {
+     "level": 2,
+     "title": "6.1.1 基坑支护设计方案"
+    },
+    {
+     "level": 3,
+     "title": "设计条件"
+    },
+    {
+     "level": 3,
+     "title": "方案比选"
+    },
+    {
+     "level": 3,
+     "title": "复合支护方案的确定"
+    },
+    {
+     "level": 3,
+     "title": "支护结构设计参数"
+    },
+    {
+     "level": 3,
+     "title": "稳定性验算要点"
+    },
+    {
+     "level": 2,
+     "title": "6.1.2 水泥搅拌桩重力式挡墙施工"
+    },
+    {
+     "level": 3,
+     "title": "工程量与施工布置"
+    },
+    {
+     "level": 3,
+     "title": "施工工艺流程"
+    },
+    {
+     "level": 3,
+     "title": "主要施工参数"
+    },
+    {
+     "level": 3,
+     "title": "操作要点"
+    },
+    {
+     "level": 3,
+     "title": "质量控制与检测"
+    },
+    {
+     "level": 3,
+     "title": "常见问题及处理"
+    },
+    {
+     "level": 2,
+     "title": "6.1.3 钻孔灌注桩排桩施工"
+    },
+    {
+     "level": 3,
+     "title": "工程量与布置"
+    },
+    {
+     "level": 3,
+     "title": "成孔"
+    },
+    {
+     "level": 3,
+     "title": "清孔"
+    },
+    {
+     "level": 3,
+     "title": "钢筋笼制作与安装"
+    },
+    {
+     "level": 3,
+     "title": "水下混凝土灌注"
+    },
+    {
+     "level": 3,
+     "title": "冠梁施工与检测"
+    },
+    {
+     "level": 2,
+     "title": "6.1.4 支撑体系与土方开挖"
+    },
+    {
+     "level": 3,
+     "title": "支撑体系构成"
+    },
+    {
+     "level": 3,
+     "title": "支撑安装"
+    },
+    {
+     "level": 3,
+     "title": "土方开挖分层与分区"
+    },
+    {
+     "level": 3,
+     "title": "降水与坑内排水"
+    },
+    {
+     "level": 3,
+     "title": "支撑拆除与换撑"
+    },
+    {
+     "level": 2,
+     "title": "6.1.5 基坑监测"
+    },
+    {
+     "level": 3,
+     "title": "监测目的与依据"
+    },
+    {
+     "level": 3,
+     "title": "监测项目与报警值"
+    },
+    {
+     "level": 3,
+     "title": "测点布置与监测频率"
+    },
+    {
+     "level": 3,
+     "title": "报警与响应"
+    },
+    {
+     "level": 3,
+     "title": "信息化管理"
+    },
+    {
+     "level": 2,
+     "title": "6.1.6 质量与安全保证措施"
+    },
+    {
+     "level": 3,
+     "title": "质量保证措施"
+    },
+    {
+     "level": 3,
+     "title": "安全保证措施"
+    },
+    {
+     "level": 3,
+     "title": "应急措施"
+    }
+   ],
+   "issues": [],
+   "figures": [
+    [
+     "图 6-1 基坑支护结构平面布置图",
+     "../attachments/annex1/fig6-1.png"
+    ],
+    [
+     "图 6-2 基坑支护结构剖面图",
+     "../attachments/annex1/fig6-2.png"
+    ]
+   ],
+   "tables": [
+    "表 6-1 基坑支护结构设计参数表",
+    "表 6-2 基坑监测项目及报警值"
+   ],
+   "frontmatter": {
+    "chapter": "6.1",
+    "title": "基坑支护施工",
+    "contribution": "H+A",
+    "agents": "[A08]",
+    "skills": "[基坑支护方案比选, 支护结构施工工艺编制, 基坑监测方案编制]",
+    "run_id": "RUN-20261213-003",
+    "words": "5940"
+   }
+  },
+  {
+   "id": "ch06_2_主体框架",
+   "title": "6.2 主体结构框架施工",
+   "path": "chapters\\ch06_2_主体框架.md",
+   "exists": true,
+   "words": 6364,
+   "min_words": 4000,
+   "sections": [
+    {
+     "level": 1,
+     "title": "6.2 主体结构框架施工"
+    },
+    {
+     "level": 2,
+     "title": "6.2.1 施工工艺流程"
+    },
+    {
+     "level": 3,
+     "title": "总体流程"
+    },
+    {
+     "level": 3,
+     "title": "流水组织"
+    },
+    {
+     "level": 3,
+     "title": "工序穿插与技术间歇"
+    },
+    {
+     "level": 3,
+     "title": "测量放线与标高控制"
+    },
+    {
+     "level": 2,
+     "title": "6.2.2 钢筋工程"
+    },
+    {
+     "level": 3,
+     "title": "钢筋进场与加工"
+    },
+    {
+     "level": 3,
+     "title": "连接方式"
+    },
+    {
+     "level": 3,
+     "title": "接头百分率与错开距离"
+    },
+    {
+     "level": 3,
+     "title": "绑扎与保护层"
+    },
+    {
+     "level": 3,
+     "title": "锚固与节点构造"
+    },
+    {
+     "level": 3,
+     "title": "隐蔽验收"
+    },
+    {
+     "level": 2,
+     "title": "6.2.3 模板工程"
+    },
+    {
+     "level": 3,
+     "title": "模板体系选型"
+    },
+    {
+     "level": 3,
+     "title": "计算依据与参数"
+    },
+    {
+     "level": 3,
+     "title": "验算结果"
+    },
+    {
+     "level": 3,
+     "title": "模板安装工艺"
+    },
+    {
+     "level": 3,
+     "title": "模板拆除工艺"
+    },
+    {
+     "level": 2,
+     "title": "6.2.4 混凝土工程"
+    },
+    {
+     "level": 3,
+     "title": "混凝土供应与泵送"
+    },
+    {
+     "level": 3,
+     "title": "浇筑顺序与分层厚度"
+    },
+    {
+     "level": 3,
+     "title": "振捣"
+    },
+    {
+     "level": 3,
+     "title": "柱梁节点不同强度等级处理"
+    },
+    {
+     "level": 3,
+     "title": "后浇带与施工缝"
+    },
+    {
+     "level": 3,
+     "title": "养护"
+    },
+    {
+     "level": 3,
+     "title": "大体积混凝土测温"
+    },
+    {
+     "level": 2,
+     "title": "6.2.5 质量通病防治"
+    },
+    {
+     "level": 3,
+     "title": "蜂窝麻面"
+    },
+    {
+     "level": 3,
+     "title": "露筋"
+    },
+    {
+     "level": 3,
+     "title": "夹渣"
+    },
+    {
+     "level": 3,
+     "title": "胀模"
+    },
+    {
+     "level": 3,
+     "title": "裂缝"
+    },
+    {
+     "level": 3,
+     "title": "质量通病的过程控制"
+    }
+   ],
+   "issues": [],
+   "figures": [
+    [
+     "图 6-3 楼面模板支架剖面图",
+     "../attachments/annex2/fig6-3.png"
+    ],
+    [
+     "图 6-4 梁柱节点模板构造图",
+     "../attachments/annex2/fig6-4.png"
+    ]
+   ],
+   "tables": [
+    "表 6-3 模板支架计算参数表",
+    "表 6-4 模板支架验算结果汇总表"
+   ],
+   "frontmatter": {
+    "chapter": "6.2",
+    "title": "主体结构框架施工",
+    "contribution": "H+A",
+    "agents": "[A08]",
+    "skills": "[模板支架计算复核, 混凝土浇筑工艺编制, 质量通病防治]",
+    "run_id": "RUN-20261213-003",
+    "words": "5391"
+   }
+  },
+  {
+   "id": "ch06_3_砌体",
+   "title": "6.3 砌体框架分隔墙施工",
+   "path": "chapters\\ch06_3_砌体.md",
+   "exists": true,
+   "words": 3588,
+   "min_words": 2000,
+   "sections": [
+    {
+     "level": 1,
+     "title": "6.3 砌体框架分隔墙施工"
+    },
+    {
+     "level": 2,
+     "title": "6.3.1 材料与构造"
+    },
+    {
+     "level": 2,
+     "title": "6.3.2 施工工艺"
+    },
+    {
+     "level": 2,
+     "title": "6.3.3 质量要求"
+    },
+    {
+     "level": 2,
+     "title": "6.3.4 成品保护与常见问题"
+    }
+   ],
+   "issues": [],
+   "figures": [],
+   "tables": [
+    "表 6-5 填充墙砌体工程质量要求"
+   ],
+   "frontmatter": {
+    "chapter": "6.3",
+    "title": "砌体框架分隔墙施工",
+    "contribution": "H+A",
+    "agents": "[A07]",
+    "skills": "[砌体工程施工, 质量验收比对]",
+    "run_id": "RUN-20261213-003",
+    "words": "3200"
+   }
+  },
+  {
+   "id": "ch06_4_垂直运输与脚手架",
+   "title": "6.4 垂直运输机械与脚手架",
+   "path": "chapters\\ch06_4_垂直运输与脚手架.md",
+   "exists": true,
+   "words": 5429,
+   "min_words": 3000,
+   "sections": [
+    {
+     "level": 1,
+     "title": "6.4 垂直运输机械与脚手架"
+    },
+    {
+     "level": 2,
+     "title": "6.4.1 塔式起重机选择与布置"
+    },
+    {
+     "level": 2,
+     "title": "6.4.2 施工电梯选择与布置"
+    },
+    {
+     "level": 2,
+     "title": "6.4.3 外脚手架形式与布置"
+    },
+    {
+     "level": 2,
+     "title": "6.4.4 内脚手架"
+    },
+    {
+     "level": 2,
+     "title": "6.4.5 垂直运输与脚手架的安全管理"
+    }
+   ],
+   "issues": [],
+   "figures": [
+    [
+     "图 6-5 外脚手架平面布置图",
+     "../attachments/annex3/fig6-5.png"
+    ],
+    [
+     "图 6-6 外脚手架剖面图（落地式 + 悬挑式）",
+     "../attachments/annex3/fig6-6.png"
+    ]
+   ],
+   "tables": [
+    "表 6-6 塔式起重机主要技术性能"
+   ],
+   "frontmatter": {
+    "chapter": "6.4",
+    "title": "垂直运输机械与脚手架",
+    "contribution": "H+A",
+    "agents": "[A07]",
+    "skills": "[垂直运输机械选型, 脚手架设计验算]",
+    "run_id": "RUN-20261213-003",
+    "words": "5000"
+   }
+  },
+  {
+   "id": "ch07",
+   "title": "第7章 施工现场平面布置",
+   "path": "chapters\\ch07.md",
+   "exists": true,
+   "words": 6095,
+   "min_words": 2000,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 7 章 施工现场平面布置"
+    },
+    {
+     "level": 2,
+     "title": "7.1 布置原则与依据"
+    },
+    {
+     "level": 2,
+     "title": "7.2 施工现场平面布置"
+    },
+    {
+     "level": 2,
+     "title": "7.3 临时设施"
+    },
+    {
+     "level": 2,
+     "title": "7.4 临时用水与用电计算"
+    },
+    {
+     "level": 2,
+     "title": "7.5 平面动态管理"
+    },
+    {
+     "level": 2,
+     "title": "7.6 场内交通组织与文明施工"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [
+    [
+     "图 7-1 施工现场平面布置图",
+     "../attachments/annex5/fig7-1.png"
+    ]
+   ],
+   "tables": [
+    "表 7-1 临时设施一览表",
+    "表 7-1 中办公用房 216 m² 为 2 层 6 间，一层布置项目经理室、技术部、质量部与安全部，二层布置商务部、物资部、综合办、监理办公室与资料室，其中二层 3 间共 54 m² 打通兼作会议与交底室，可容纳 40 人开会。厕所 24 m² 按 386 人峰值配置，设男厕 4 个蹲位、女厕 2 个蹲位、小便斗 8 个、洗手盆 2 个，粪便污水经化粪池后排入市政污水管网。标养室配标准养护箱 2 台，温湿度自动记录，满足每 100 m³ 混凝土留置 1 组试块、每层留置 1 组同条件试块的养护需求。"
+   ],
+   "frontmatter": {
+    "chapter": "7",
+    "title": "施工现场平面布置",
+    "contribution": "H+A",
+    "agents": "[A14]",
+    "skills": "[平面布置设计, 临时用水用电计算, 场地动态管理]",
+    "run_id": "RUN-20261213-003",
+    "words": "6120"
+   }
+  },
+  {
+   "id": "ch08",
+   "title": "第8章 主要施工管理计划",
+   "path": "chapters\\ch08.md",
+   "exists": true,
+   "words": 8172,
+   "min_words": 3000,
+   "sections": [
+    {
+     "level": 1,
+     "title": "第 8 章 主要施工管理计划"
+    },
+    {
+     "level": 2,
+     "title": "8.1 质量管理计划"
+    },
+    {
+     "level": 2,
+     "title": "8.2 安全管理计划"
+    },
+    {
+     "level": 2,
+     "title": "8.3 环境管理与文明施工计划"
+    },
+    {
+     "level": 2,
+     "title": "8.4 进度管理计划"
+    },
+    {
+     "level": 2,
+     "title": "8.5 成本管理计划"
+    },
+    {
+     "level": 2,
+     "title": "8.6 合同与信息管理"
+    },
+    {
+     "level": 2,
+     "title": "本章待确认事项"
+    },
+    {
+     "level": 2,
+     "title": "本章证据索引"
+    }
+   ],
+   "issues": [],
+   "figures": [],
+   "tables": [
+    "表 8-1 质量管理计划",
+    "表 8-1 中实测实量一项的考核口径与公司《项目月度检查与考核办法》一致，合格率低于 95% 的施工段当月质量考核不得评为优良。质量通病清单 12 项中，本工程权重最高的四项为：柱根烂根（因柱模底部缝隙未封堵）、梁柱节点箍筋缺失（因节点钢筋密集、绑扎顺序不当）、楼板裂缝（因养护不及时与早期上荷）、砌体顶砌开裂（因顶砌间歇不足 14 d）。四项均已在第 6.2.5 节与第 6.3 节给出工艺措施，本章不再重复，仅作考核项跟踪。",
+    "表 8-2 安全管理计划",
+    "表 8-3 环境管理与文明施工计划"
+   ],
+   "frontmatter": {
+    "chapter": "8",
+    "title": "主要施工管理计划",
+    "contribution": "H+A",
+    "agents": "[A15]",
+    "skills": "[质量管理计划编制, 危大工程判定, 环境与文明施工策划, 成本与合同管理]",
+    "run_id": "RUN-20261213-003",
+    "words": "8210"
+   }
+  }
+ ],
+ "global_issues": []
+}

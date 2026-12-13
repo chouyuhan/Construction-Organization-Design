@@ -1,0 +1,326 @@
+{
+ "project": "同济大学新建综合楼区工程",
+ "generated_from": "docs/写作规范与事实基线.md",
+ "facts": [
+  {
+   "id": "F-001",
+   "name": "工程名称",
+   "value": "同济大学新建综合楼区工程（6 栋办公综合楼 + 中心地下车库）",
+   "unit": "—",
+   "evidence": "学生手工撰写施工组织设计.docx p1",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-002",
+   "name": "建设地点",
+   "value": "上海市杨浦区，南临赤峰路，东、西、北三面为校园道路 1/2/3",
+   "unit": "—",
+   "evidence": "平面图纸.pdf（总平面图 1:500）",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-003",
+   "name": "综合楼平面尺寸",
+   "value": "1#、2#、5#、6#：40.0×12.0；3#、4#：50.0×12.0",
+   "unit": "m",
+   "evidence": "平面图纸.pdf 标注",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-004",
+   "name": "层数与高度",
+   "value": "均为地上 12 层，建筑高度 54.0",
+   "unit": "层 / m",
+   "evidence": "平面图纸.pdf、参考文本",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-005",
+   "name": "结构形式",
+   "value": "现浇钢筋混凝土框架结构",
+   "unit": "—",
+   "evidence": "参考文本 1.3 节",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-006",
+   "name": "标高基准",
+   "value": "±0.000 = 5.250（绝对标高）；场地整平后地面标高 −0.450",
+   "unit": "m",
+   "evidence": "平面图纸.pdf、基坑图纸1.pdf 一.2",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-007",
+   "name": "抗震设防",
+   "value": "设防烈度 7 度，设防类别丙类，结构安全等级二级",
+   "unit": "—",
+   "evidence": "参考文本 2.1",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-008",
+   "name": "地下车库",
+   "value": "地下一层；轴线 90.0×28.0；顶板面 −1.100；底板面 −4.700；底板厚 600；垫层 150",
+   "unit": "m / mm",
+   "evidence": "参考文本、基坑图纸1.pdf",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-009",
+   "name": "基坑开挖深度",
+   "value": "5.00（−0.450 → −5.450）",
+   "unit": "m",
+   "evidence": "基坑图纸1.pdf 一.2、五.1",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-010",
+   "name": "基坑平面",
+   "value": "结构外边线 90.7×28.7；周长 238.8；开挖面积 2603；挖方约 1.30 万",
+   "unit": "m / m² / m³",
+   "evidence": "参考文本 + 核算（见 C-001）",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-011",
+   "name": "地下水",
+   "value": "稳定水位为地表下 1.3，设计水位 −1.30",
+   "unit": "m",
+   "evidence": "基坑图纸1.pdf 一.3",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-012",
+   "name": "场地土",
+   "value": "Ⅳ 类场地土，地表为吹填土",
+   "unit": "—",
+   "evidence": "参考文本 2.3",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-013",
+   "name": "总工期",
+   "value": "430 日历天",
+   "unit": "d",
+   "evidence": "作业要求",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-014",
+   "name": "混凝土强度",
+   "value": "主体结构 C30；垫层 C20；灌注桩水下 C30；支护桩外硬地面 C20",
+   "unit": "—",
+   "evidence": "参考文本 2.4",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-015",
+   "name": "钢筋",
+   "value": "HPB235、HRB335、HRB400；焊条 E43",
+   "unit": "—",
+   "evidence": "参考文本 2.4",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-016",
+   "name": "搅拌桩重力式挡墙",
+   "value": "宽 4.2（长边中部局部 4.7），格栅式，桩长 11.0，水泥掺量 13%，28d 无侧限抗压强度 ≥0.8 MPa，P.O42.5 水泥",
+   "unit": "m / % / MPa",
+   "evidence": "基坑图纸1.pdf 五",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-017",
+   "name": "钻孔灌注桩排桩",
+   "value": "Φ700@1000，桩长 12.0，水下 C30，主筋 16Φ20，加强箍 Φ12@2000，箍筋 Φ6@200",
+   "unit": "mm / m",
+   "evidence": "基坑图纸1.pdf 六",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-018",
+   "name": "止水帷幕",
+   "value": "双轴水泥土搅拌桩，桩长 11.0，搭接 200",
+   "unit": "mm / m",
+   "evidence": "基坑图纸1.pdf 五.4",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-019",
+   "name": "支撑体系",
+   "value": "两道 Φ609×16 钢管支撑（第一道 −1.700，第二道 −3.700），立柱 4L125×12 格构柱",
+   "unit": "mm",
+   "evidence": "参考文本 6.1",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-020",
+   "name": "抗拔桩",
+   "value": "Φ650 钻孔灌注桩，桩长 18.0",
+   "unit": "mm / m",
+   "evidence": "参考文本",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-021",
+   "name": "塔吊",
+   "value": "ST70/27（臂长 70，端部起重量 2.7 t），6 台",
+   "unit": "台",
+   "evidence": "参考文本 6.4",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-022",
+   "name": "施工电梯",
+   "value": "SCD200/200 人货两用梯，6 台",
+   "unit": "台",
+   "evidence": "参考文本 6.4",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-023",
+   "name": "挖土机械",
+   "value": "WY-100 液压反铲 5 台（斗容 1.0 m³，103 kW）",
+   "unit": "台",
+   "evidence": "参考文本 6.1",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-024",
+   "name": "混凝土泵",
+   "value": "HBT40E-1407 拖式泵，36 m³/h，6.7 MPa",
+   "unit": "台",
+   "evidence": "参考文本 6.2",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-025",
+   "name": "外脚手架",
+   "value": "落地式（1~7 层，H=38.0）+ 悬挑式（8~12 层，18.0）；Φ48.3×3.6 钢管；步距 1.8，立杆纵距 1.5，横距 0.8；连墙件两步三跨；16# 工字钢 @1.8，悬挑 2.1",
+   "unit": "m / mm",
+   "evidence": "参考文本 6.4 + 规范（见 C-003、C-006）",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-026",
+   "name": "内脚手架",
+   "value": "门式钢管脚手架（MF1219）",
+   "unit": "—",
+   "evidence": "参考文本 6.4",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-027",
+   "name": "气象",
+   "value": "主导风向偏东南；雨季 6—7 月；冬季 12—2 月，最冷月平均气温 2.5 ℃",
+   "unit": "—",
+   "evidence": "参考文本 2.3",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-028",
+   "name": "楼板厚度",
+   "value": "标准层板厚 120（卫生间 100，屋面板 120）",
+   "unit": "mm",
+   "evidence": "结构资料（附件2 计算取 120）",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-029",
+   "name": "框架柱截面",
+   "value": "1~3 层 700×700；4~6 层 650×650；7~9 层 600×600；10~12 层 500×500",
+   "unit": "mm",
+   "evidence": "结构资料",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-030",
+   "name": "框架梁截面",
+   "value": "主梁 300×700（跨度 8.0），次梁 250×500（跨度 4.0）",
+   "unit": "mm",
+   "evidence": "结构资料",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-031",
+   "name": "砌体",
+   "value": "加气混凝土砌块 B06 级，外墙 200 厚、内墙 200/100 厚，Mb5.0 专用砂浆",
+   "unit": "mm",
+   "evidence": "参考文本 6.3",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  },
+  {
+   "id": "F-032",
+   "name": "场地条件",
+   "value": "用地红线内可布置场地狭小，三面校园道路、南侧赤峰路；场内不设生活区（宿舍场外租用）",
+   "unit": "—",
+   "evidence": "见 C-004",
+   "status": "confirmed",
+   "source_agent": "A01/A02",
+   "reviewed_by": "人工确认（周宇瀚）"
+  }
+ ]
+}

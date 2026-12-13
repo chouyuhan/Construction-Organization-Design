@@ -1,0 +1,404 @@
+{
+ "standards": [
+  {
+   "id": "S-01",
+   "code": "GB/T 50502-2009",
+   "name": "建筑施工组织设计规范",
+   "usage": "全文骨架",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-02",
+   "code": "GB 50300-2013",
+   "name": "建筑工程施工质量验收统一标准",
+   "usage": "验收划分",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-03",
+   "code": "GB 50202-2018",
+   "name": "建筑地基基础工程施工质量验收标准",
+   "usage": "地基基础验收",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-04",
+   "code": "GB 50204-2015",
+   "name": "混凝土结构工程施工质量验收规范",
+   "usage": "主体验收",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-05",
+   "code": "GB 50666-2011",
+   "name": "混凝土结构工程施工规范",
+   "usage": "主体施工",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-06",
+   "code": "GB 50007-2011",
+   "name": "建筑地基基础设计规范",
+   "usage": "地基基础",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-07",
+   "code": "GB 50009-2012",
+   "name": "建筑结构荷载规范",
+   "usage": "荷载取值",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-08",
+   "code": "GB 50010-2010（2015 年版）",
+   "name": "混凝土结构设计规范",
+   "usage": "构件验算",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-09",
+   "code": "GB 50017-2017",
+   "name": "钢结构设计标准",
+   "usage": "钢支撑、悬挑梁",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-10",
+   "code": "GB 50108-2008",
+   "name": "地下工程防水技术规范",
+   "usage": "地下防水",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-11",
+   "code": "GB 50208-2011",
+   "name": "地下防水工程质量验收规范",
+   "usage": "防水验收",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-12",
+   "code": "GB 50497-2019",
+   "name": "建筑基坑工程监测技术标准",
+   "usage": "基坑监测",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-13",
+   "code": "JGJ 120-2012",
+   "name": "建筑基坑支护技术规程",
+   "usage": "支护设计",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-14",
+   "code": "JGJ 94-2008",
+   "name": "建筑桩基技术规范",
+   "usage": "灌注桩",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-15",
+   "code": "JGJ 79-2012",
+   "name": "建筑地基处理技术规范",
+   "usage": "搅拌桩",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-16",
+   "code": "JGJ 130-2011",
+   "name": "建筑施工扣件式钢管脚手架安全技术规范",
+   "usage": "外脚手架",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-17",
+   "code": "JGJ 128-2019",
+   "name": "建筑施工门式钢管脚手架安全技术标准",
+   "usage": "内脚手架",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-18",
+   "code": "JGJ 162-2008",
+   "name": "建筑施工模板安全技术规范",
+   "usage": "模板支架",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-19",
+   "code": "JGJ 59-2011",
+   "name": "建筑施工安全检查标准",
+   "usage": "安全检查",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-20",
+   "code": "JGJ 33-2012",
+   "name": "建筑机械使用安全技术规程",
+   "usage": "机械",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-21",
+   "code": "JGJ 46-2005",
+   "name": "施工现场临时用电安全技术规范",
+   "usage": "临电",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-22",
+   "code": "JGJ 80-2016",
+   "name": "建筑施工高处作业安全技术规范",
+   "usage": "高处作业",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-23",
+   "code": "JGJ 18-2012",
+   "name": "钢筋焊接及验收规程",
+   "usage": "钢筋连接",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-24",
+   "code": "JGJ 107-2016",
+   "name": "钢筋机械连接技术规程",
+   "usage": "直螺纹",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-25",
+   "code": "JGJ/T 199-2010",
+   "name": "型钢水泥土搅拌墙技术规程",
+   "usage": "止水帷幕",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-26",
+   "code": "JGJ/T 187-2019",
+   "name": "塔式起重机混凝土基础工程技术标准",
+   "usage": "塔吊基础",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-27",
+   "code": "GB 5144-2006",
+   "name": "塔式起重机安全规程",
+   "usage": "塔吊",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-28",
+   "code": "GB 55008-2021",
+   "name": "混凝土结构通用规范",
+   "usage": "强制性条文",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-29",
+   "code": "GB 55003-2021",
+   "name": "建筑与市政地基基础通用规范",
+   "usage": "强制性条文",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-30",
+   "code": "GB 55023-2022",
+   "name": "施工脚手架通用规范",
+   "usage": "强制性条文",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-31",
+   "code": "GB 50026-2020",
+   "name": "工程测量标准",
+   "usage": "测量",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-32",
+   "code": "GB 50194-2014",
+   "name": "建设工程施工现场供用电安全规范",
+   "usage": "临电",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-33",
+   "code": "GB/T 50326-2017",
+   "name": "建设工程项目管理规范",
+   "usage": "管理计划",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-34",
+   "code": "GB 50319-2013",
+   "name": "建设工程监理规范",
+   "usage": "报验",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-35",
+   "code": "DG/TJ 08-61-2018",
+   "name": "上海市基坑工程技术标准",
+   "usage": "地方标准",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-36",
+   "code": "DG/TJ 08-11-2010",
+   "name": "上海市地基基础设计规范",
+   "usage": "地方标准",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-37",
+   "code": "住建部令第 37 号",
+   "name": "危险性较大的分部分项工程安全管理规定（2018）",
+   "usage": "危大工程",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-38",
+   "code": "建办质〔2018〕31 号",
+   "name": "关于实施《危险性较大的分部分项工程安全管理规定》有关问题的通知",
+   "usage": "超危大",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-39",
+   "code": "GB/T 19001-2016",
+   "name": "质量管理体系 要求",
+   "usage": "质量计划",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  },
+  {
+   "id": "S-40",
+   "code": "GB/T 45001-2020",
+   "name": "职业健康安全管理体系 要求",
+   "usage": "安全计划",
+   "validity": "现行有效",
+   "official_source": "住房和城乡建设部 / 国家标准化管理委员会",
+   "query_date": "2026-12-13",
+   "clause": ""
+  }
+ ]
+}

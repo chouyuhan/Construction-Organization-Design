@@ -1,0 +1,103 @@
+{
+ "conflicts": [
+  {
+   "id": "C-001",
+   "description": "基坑平面尺寸",
+   "source_a": "90.7×28.0（参考文本）",
+   "source_b": "90.0×28.0（车库轴线）",
+   "severity": "中",
+   "resolution": "以结构外墙外边线 **90.7×28.7** 控制，周长 238.8 m，面积 2603 m²；90.0×28.0 为轴线尺寸。附件1 按外边线绘制",
+   "affected_chapters": "2、3、6.1、附件1",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-002",
+   "description": "基坑深度",
+   "source_a": "5.0 m（挖深）",
+   "source_b": "−5.450（开挖面标高）",
+   "severity": "低",
+   "resolution": "**不矛盾**：地面 −0.450，坑底 −5.450，挖深 5.00 m。6.1 节「5.45 m」为标高误写，统一为 5.00 m",
+   "affected_chapters": "2、6.1、附件1",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-003",
+   "description": "外脚手架形式",
+   "source_a": "第3章「落地式」",
+   "source_b": "第6章「落地 + 悬挑」",
+   "severity": "高",
+   "resolution": "采用 **1~7 层落地式（38.0 m）+ 8~12 层悬挑式（18.0 m）**；第3章同步修正",
+   "affected_chapters": "3、6.4、附件3",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-004",
+   "description": "现场住宿",
+   "source_a": "第3章「场内不考虑住宿」",
+   "source_b": "第7章「布置现场宿舍」",
+   "severity": "高",
+   "resolution": "采用 **场内不设宿舍**，生活区在场外租用（距现场 1.2 km），第7章平面图不布置宿舍，仅设门卫、办公、材料堆场",
+   "affected_chapters": "3、5、7、附件5",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-005",
+   "description": "规范版本",
+   "source_a": "参考文本引用 GB 50204-2002、JGJ 130-2001 等",
+   "source_b": "现行版本",
+   "severity": "高",
+   "resolution": "一律采用第 3 节现行规范清单，旧版仅在「编制依据」中说明「已废止，不再执行」",
+   "affected_chapters": "1、6、8",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-006",
+   "description": "脚手架钢管规格",
+   "source_a": "Φ51×3.5（参考文本）",
+   "source_b": "Φ48.3×3.6（GB/T 13793、JGJ 130-2011）",
+   "severity": "中",
+   "resolution": "采用 **Φ48.3×3.6**，A=489 mm²，I=12.19 cm⁴，W=5.08 cm³，i=15.8 mm",
+   "affected_chapters": "6.4、附件3",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-007",
+   "description": "总工期",
+   "source_a": "420 d（参考进度表）",
+   "source_b": "430 d（作业要求）",
+   "severity": "中",
+   "resolution": "采用 **430 日历天**，进度表按 61 周编排",
+   "affected_chapters": "3、4、附件4",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-008",
+   "description": "塔吊型号",
+   "source_a": "ST70/27",
+   "source_b": "ST7027",
+   "severity": "低",
+   "resolution": "同一型号，统一写作 **ST70/27**",
+   "affected_chapters": "3、6.4",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  },
+  {
+   "id": "C-009",
+   "description": "基坑周长",
+   "source_a": "237 m（参考）",
+   "source_b": "238.8 m（核算）",
+   "severity": "低",
+   "resolution": "采用 238.8 m",
+   "affected_chapters": "2、6.1",
+   "status": "resolved",
+   "decided_by": "人工裁定（周宇瀚）"
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- 构建中间产物 ----
+apps/harness/build/
+apps/harness/dist/
+build/
+*.spec
+
+# ---- 本地第三方可执行工具（体积大，见 docs/环境与依赖.md 自行安装）----
+tools/bin/
+
+# ---- 临时文件与校验中间产物 ----
+_tmp/
+*.tmp
+*.log
+~$*
+.DS_Store
+Thumbs.db
+
+# ---- 编辑器 ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# ---- 数据私密项（任何情况下都不得入库）----
+.env
+.env.*
+*.key
+*.pem
+secrets.json

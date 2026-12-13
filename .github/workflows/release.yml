@@ -1,0 +1,68 @@
+name: Release
+
+# 打 v* tag 即打包 exe、计算校验值、创建 Release 并上传资产。
+# 用 windows-latest：build_exe.py 打的是 Windows 可执行文件，Linux 上打不出来。
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # softprops/action-gh-release 创建 Release 需要写权限
+
+jobs:
+  build:
+    name: 打包并发布
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装打包依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      # 发布前必须过 QA：宁可不出包，也不出带已知错误的包
+      - name: 发布前质量校验
+        run: python tools/qa_check.py
+
+      - name: 打包单文件 exe
+        run: python apps/harness/backend/build_exe.py
+
+      - name: 校验产物存在
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/ConstructionHarness.exe)) {
+            Write-Error '未生成 dist/ConstructionHarness.exe'
+            exit 1
+          }
+          $f = Get-Item dist/ConstructionHarness.exe
+          Write-Host ('体积 {0:N0} B（{1:N1} MB）' -f $f.Length, ($f.Length / 1MB))
+
+      - name: 计算 SHA256
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash dist/ConstructionHarness.exe -Algorithm SHA256).Hash
+          Write-Host "SHA256: $h"
+          $h | Out-File -Encoding ascii dist/ConstructionHarness.exe.sha256
+
+      # PDF 不在 CI 里生成：build_pdf.py 依赖本机 Microsoft Word 的 COM 接口，
+      # GitHub 托管 runner 上没有 Word。PDF 由本地生成后提交进仓库，这里直接上传现成文件。
+      - name: 创建 Release 并上传资产
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/ConstructionHarness.exe
+            dist/ConstructionHarness.exe.sha256
+            deliverables/施工组织设计.pdf
+            deliverables/Agent工作流使用报告.pdf
+          generate_release_notes: true
+          fail_on_unmatched_files: false

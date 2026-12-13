@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>施工组织设计 · Agent 工作台</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --panel2:#eef1f5; --text:#1d2430; --muted:#5d6b7d;
+  --line:#d9dfe7; --accent:#1f6feb; --accent-soft:#e3edfd; --ok:#1a7f4b; --warn:#9a6700;
+  --err:#c0392b; --chip:#eef2f7; --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.05);
+}
+html[data-theme="dark"]{
+  --bg:#0f1319; --panel:#161c24; --panel2:#1c242e; --text:#e6ecf3; --muted:#93a1b3;
+  --line:#28313d; --accent:#5aa0ff; --accent-soft:#18263a; --ok:#4ec98b; --warn:#e0b341;
+  --err:#ff7b6b; --chip:#1f2833; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: dark){
+  html[data-theme="auto"]{
+    --bg:#0f1319; --panel:#161c24; --panel2:#1c242e; --text:#e6ecf3; --muted:#93a1b3;
+    --line:#28313d; --accent:#5aa0ff; --accent-soft:#18263a; --ok:#4ec98b; --warn:#e0b341;
+    --err:#ff7b6b; --chip:#1f2833; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font:15px/1.7 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC",-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- 顶部 ---------- */
+header{
+  position:sticky; top:0; z-index:20; background:var(--panel);
+  border-bottom:1px solid var(--line); box-shadow:var(--shadow);
+}
+.head-top{display:flex;align-items:center;gap:16px;padding:12px 22px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.3px}
+.brand .sub{font-size:12px;color:var(--muted)}
+.head-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.pill{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+.btn{
+  background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;
+  padding:5px 11px;font-size:12px;cursor:pointer;font-family:inherit;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* 状态机进度条 */
+.steps{display:flex;align-items:flex-start;gap:0;padding:2px 22px 12px;overflow-x:auto}
+.step{position:relative;flex:1 1 0;min-width:92px;text-align:center;padding-top:2px}
+.step .dot{
+  width:14px;height:14px;border-radius:50%;margin:0 auto 6px;background:var(--panel2);
+  border:2px solid var(--line);position:relative;z-index:2;
+}
+.step .lbl{font-size:11px;color:var(--muted);line-height:1.35;white-space:nowrap}
+.step .tm{font-size:10px;color:var(--muted);opacity:.75;white-space:nowrap}
+.step::before{
+  content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--line);z-index:1;
+}
+.step:first-child::before{display:none}
+.step.done .dot{background:var(--ok);border-color:var(--ok)}
+.step.done::before{background:var(--ok)}
+.step.active .dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.step.active .lbl{color:var(--accent);font-weight:700}
+.step.done .lbl{color:var(--text)}
+
+/* ---------- 布局 ---------- */
+.wrap{display:flex;align-items:flex-start;gap:0;min-height:calc(100vh - 120px)}
+nav{
+  width:172px;flex:0 0 172px;padding:16px 12px;position:sticky;top:120px;
+  border-right:1px solid var(--line);min-height:calc(100vh - 120px);
+}
+nav button{
+  display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--text);
+  font:inherit;font-size:14px;padding:9px 12px;border-radius:9px;cursor:pointer;margin-bottom:3px;
+}
+nav button:hover{background:var(--panel2)}
+nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+nav .navfoot{margin-top:18px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:10px}
+main{flex:1 1 auto;min-width:0;padding:20px 24px 60px}
+.view{display:none}
+.view.on{display:block}
+h2.sec{font-size:15px;margin:0 0 14px;font-weight:700;display:flex;align-items:center;gap:10px}
+h2.sec .cnt{font-size:12px;font-weight:400;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin:-6px 0 14px}
+
+/* ---------- 卡片 ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin-bottom:22px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow);
+}
+.card .k{font-size:12px;color:var(--muted);margin-bottom:6px}
+.card .v{font-size:26px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.card .u{font-size:12px;color:var(--muted);margin-left:4px;font-weight:400}
+.card.err .v{color:var(--err)}
+.card.warn .v{color:var(--warn)}
+.card.ok .v{color:var(--ok)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:18px}
+.panel h3{margin:0 0 10px;font-size:14px}
+.banner{
+  background:var(--accent-soft);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:16px;
+}
+.banner.bad{border-left-color:var(--err)}
+
+/* ---------- 表格 ---------- */
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--panel2);font-weight:700;font-size:12.5px;color:var(--muted);white-space:nowrap;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--panel2)}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}
+.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+.search{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.search input{
+  flex:1 1 260px;max-width:420px;background:var(--panel);border:1px solid var(--line);color:var(--text);
+  border-radius:9px;padding:8px 12px;font:inherit;font-size:13.5px;outline:none;
+}
+.search input:focus{border-color:var(--accent)}
+
+/* ---------- 徽标 ---------- */
+.tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11.5px;background:var(--chip);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.tag.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,transparent)}
+.tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.tag.blue{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.sev{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* ---------- 冲突卡片 ---------- */
+.conf{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.conf .top{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--panel2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.conf .id{font-family:Consolas,monospace;font-size:12px;color:var(--muted)}
+.conf .ttl{font-weight:700;font-size:14px}
+.conf .body{padding:14px 16px}
+.vs{display:grid;grid-template-columns:1fr 28px 1fr;gap:10px;align-items:stretch;margin-bottom:12px}
+.vs .src{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:13px}
+.vs .src .lb{font-size:11px;color:var(--muted);margin-bottom:3px}
+.vs .arrow{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px}
+.res{border-left:3px solid var(--accent);padding:8px 12px;background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:13.5px}
+.res .lb{font-size:11px;color:var(--muted);margin-bottom:3px}
+
+/* ---------- 章节 ---------- */
+.chsplit{display:flex;gap:16px;align-items:flex-start}
+.chlist{width:246px;flex:0 0 246px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;position:sticky;top:136px;max-height:calc(100vh - 170px);overflow-y:auto}
+.chlist .it{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;line-height:1.5}
+.chlist .it:hover{background:var(--panel2)}
+.chlist .it.on{background:var(--accent-soft);border-left:3px solid var(--accent);padding-left:11px}
+.chlist .it .t{font-weight:600}
+.chlist .it .m{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.chbody{flex:1 1 auto;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:20px 26px}
+.chhead{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.chhead h3{margin:0 0 8px;font-size:20px}
+.chhead .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.md{font-size:15px;line-height:1.85;overflow-wrap:break-word}
+.md h1{font-size:21px;margin:22px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.md h2{font-size:18px;margin:26px 0 10px;padding-left:9px;border-left:3px solid var(--accent)}
+.md h3{font-size:15.5px;margin:20px 0 8px;color:var(--accent)}
+.md p{margin:0 0 12px;text-align:justify}
+.md blockquote{
+  margin:0 0 14px;padding:9px 14px;background:var(--panel2);border-left:3px solid var(--line);
+  color:var(--muted);font-size:13.5px;border-radius:0 8px 8px 0;
+}
+.md ul,.md ol{margin:0 0 12px;padding-left:24px}
+.md li{margin-bottom:5px}
+.md table{margin:0 0 16px;font-size:13.5px;border:1px solid var(--line)}
+.md th,.md td{border:1px solid var(--line);padding:7px 10px}
+.md th{background:var(--panel2)}
+.md img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);margin:6px 0 14px;cursor:zoom-in;display:block}
+.md hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.md code{background:var(--panel2);padding:1px 5px;border-radius:4px;font-size:13px}
+.md .figcap{font-size:12px;color:var(--muted);text-align:center;margin:-8px 0 16px}
+
+/* ---------- 附件墙 ---------- */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.thumb{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden;cursor:zoom-in;box-shadow:var(--shadow)}
+.thumb img{display:block;width:100%;height:132px;object-fit:cover;background:var(--panel2)}
+.thumb .cap{padding:8px 10px;font-size:12px;color:var(--muted);line-height:1.45}
+.thumb .cap b{display:block;color:var(--text);font-size:12.5px;font-weight:600;margin-bottom:2px}
+
+/* ---------- 质量报告 ---------- */
+.qach{background:var(--panel);border:1px solid var(--line);border-radius:11px;margin-bottom:12px;overflow:hidden}
+.qach .h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel2);border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13.5px}
+.qach .h .nm{font-weight:700}
+.qach ul{margin:0;padding:10px 14px 12px 30px}
+.qach li{font-size:13px;margin-bottom:4px}
+.qach li.error{color:var(--err)}
+.qach li.warn{color:var(--warn)}
+.qach .empty{padding:12px 14px;color:var(--muted);font-size:13px}
+
+/* ---------- 灯箱 ---------- */
+.lightbox{
+  position:fixed;inset:0;background:rgba(8,10,14,.86);display:none;z-index:100;
+  align-items:center;justify-content:center;padding:28px;cursor:zoom-out;
+}
+.lightbox.on{display:flex}
+.lightbox img{max-width:96vw;max-height:88vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.lightbox .lbcap{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#cfd6e0;font-size:13px}
+
+.loading{color:var(--muted);font-size:13px;padding:20px 0}
+.skel{height:12px;background:var(--panel2);border-radius:6px;margin-bottom:8px}
+@media (max-width:900px){
+  nav{width:100%;flex:1 1 100%;position:static;min-height:0;border-right:0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px;padding:10px}
+  nav button{width:auto;margin:0}
+  nav .navfoot{display:none}
+  .wrap{flex-direction:column}
+  main{padding:16px}
+  .chsplit{flex-direction:column}
+  .chlist{width:100%;flex:1 1 auto;position:static;max-height:280px}
+  .vs{grid-template-columns:1fr}
+  .vs .arrow{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-top">
+    <div class="brand">
+      <h1>同济大学新建综合楼区工程 · 施工组织设计</h1>
+      <div class="sub" id="subtitle">Agent 工作流工作台 · 正在加载…</div>
+    </div>
+    <div class="head-right">
+      <span class="pill" id="meta-version">v—</span>
+      <span class="pill" id="meta-run">—</span>
+      <button class="btn" id="theme-btn" title="切换深色 / 浅色">◐ 主题</button>
+    </div>
+  </div>
+  <div class="steps" id="steps"></div>
+</header>
+
+<div class="wrap">
+  <nav id="nav">
+    <button data-view="overview" class="on">概览</button>
+    <button data-view="facts">工程事实</button>
+    <button data-view="conflicts">冲突裁定</button>
+    <button data-view="standards">规范清单</button>
+    <button data-view="chapters">章节正文</button>
+    <button data-view="qa">质量报告</button>
+    <div class="navfoot" id="navfoot"></div>
+  </nav>
+
+  <main>
+    <div id="banner"></div>
+
+    <section class="view on" id="view-overview"></section>
+    <section class="view" id="view-facts"></section>
+    <section class="view" id="view-conflicts"></section>
+    <section class="view" id="view-standards"></section>
+    <section class="view" id="view-chapters"></section>
+    <section class="view" id="view-qa"></section>
+  </main>
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightbox-img" alt=""><div class="lbcap" id="lightbox-cap"></div></div>
+
+<script>
+/* ============================================================
+   施工组织设计 · Agent 工作台 —— 前端脚本（无框架、无外链）
+   ============================================================ */
+var API = './api/';
+var STATE = {
+  meta: null,
+  chapters: [],
+  facts: [],
+  conflicts: [],
+  standards: [],
+  attachments: [],
+  qa: null,
+  state: null,
+  currentChapter: null,
+  loaded: {}
+};
+
+/* ---------- 基础工具 ---------- */
+function el(id){ return document.getElementById(id); }
+
+function esc(s){
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+
+function fmt(n){
+  if (n === null || n === undefined) return '—';
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function getJSON(path){
+  return fetch(API + path, {cache:'no-store'}).then(function(r){
+    if (!r.ok) { throw new Error(path + ' → HTTP ' + r.status); }
+    return r.json();
+  });
+}
+
+/* 把 Markdown 里的相对图片路径解析成 /files/ 下的安全地址 */
+function resolveAsset(src, base){
+  if (!src) return '';
+  if (/^(https?:|data:)/i.test(src)) return src;
+  var parts = ((base || '') + '/' + src.split('#')[0]).split('/');
+  var stack = [];
+  for (var i = 0; i < parts.length; i++){
+    var p = parts[i];
+    if (p === '' || p === '.') continue;
+    if (p === '..'){ stack.pop(); continue; }
+    stack.push(p);
+  }
+  return './files/' + encodeURI(stack.join('/'));
+}
+
+/* ---------- 极简 Markdown 渲染 ---------- */
+var BT = String.fromCharCode(96);
+
+function inlineMd(s){
+  var out = esc(s);
+  /* 行内代码 */
+  out = out.replace(new RegExp(BT + '([^' + BT + ']+)' + BT, 'g'), function(m, p){
+    return '<code>' + p + '</code>';
+  });
+  /* 图片已在块级处理，这里处理链接 */
+  out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function(m, alt, src){
+    return '<img src="' + esc(resolveAsset(src, 'chapters')) + '" alt="' + alt + '">';
+  });
+  out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(m, txt, href){
+    return '<a href="' + esc(href) + '" target="_blank" rel="noreferrer">' + txt + '</a>';
+  });
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  out = out.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  return out;
+}
+
+function splitRow(line){
+  var s = line.trim();
+  if (s.charAt(0) === '|') s = s.slice(1);
+  if (s.charAt(s.length - 1) === '|') s = s.slice(0, -1);
+  return s.split('|').map(function(c){ return c.trim(); });
+}
+
+function isTableSep(line){
+  return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(line);
+}
+
+function mdToHtml(md){
+  var lines = String(md || '').split(/\r?\n/);
+  var out = [];
+  var i = 0;
+  var para = [];
+  var list = null;   /* 'ul' | 'ol' */
+
+  function flushPara(){
+    if (para.length){
+      out.push('<p>' + inlineMd(para.join(' ')) + '</p>');
+      para = [];
+    }
+  }
+  function closeList(){
+    if (list){ out.push('</' + list + '>'); list = null; }
+  }
+
+  while (i < lines.length){
+    var raw = lines[i];
+    var line = raw.replace(/\s+$/, '');
+
+    if (!line.trim()){ flushPara(); closeList(); i++; continue; }
+
+    /* 水平线 */
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){ flushPara(); closeList(); out.push('<hr>'); i++; continue; }
+
+    /* 标题 */
+    var h = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (h){
+      flushPara(); closeList();
+      var lv = Math.min(h[1].length, 4);
+      out.push('<h' + lv + '>' + inlineMd(h[2].trim()) + '</h' + lv + '>');
+      i++; continue;
+    }
+
+    /* 表格 */
+    if (line.indexOf('|') >= 0 && i + 1 < lines.length && isTableSep(lines[i + 1])){
+      flushPara(); closeList();
+      var head = splitRow(line);
+      i += 2;
+      var rows = [];
+      while (i < lines.length && lines[i].indexOf('|') >= 0 && lines[i].trim()){
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      var t = ['<table><thead><tr>'];
+      for (var c = 0; c < head.length; c++) t.push('<th>' + inlineMd(head[c]) + '</th>');
+      t.push('</tr></thead><tbody>');
+      for (var r = 0; r < rows.length; r++){
+        t.push('<tr>');
+        for (var c2 = 0; c2 < head.length; c2++){
+          t.push('<td>' + inlineMd(rows[r][c2] === undefined ? '' : rows[r][c2]) + '</td>');
+        }
+        t.push('</tr>');
+      }
+      t.push('</tbody></table>');
+      out.push(t.join(''));
+      continue;
+    }
+
+    /* 图片单独成行 */
+    var img = /^\s*!\[([^\]]*)\]\(([^)]+)\)\s*$/.exec(line);
+    if (img){
+      flushPara(); closeList();
+      out.push('<img src="' + esc(resolveAsset(img[2], 'chapters')) + '" alt="' + esc(img[1]) + '" loading="lazy">');
+      i++; continue;
+    }
+
+    /* 引用 */
+    if (/^\s*>\s?/.test(line)){
+      flushPara(); closeList();
+      var q = [];
+      while (i < lines.length && /^\s*>\s?/.test(lines[i])){
+        q.push(lines[i].replace(/^\s*>\s?/, ''));
+        i++;
+      }
+      out.push('<blockquote>' + inlineMd(q.join(' ')) + '</blockquote>');
+      continue;
+    }
+
+    /* 列表 */
+    var ul = /^\s*[-*+]\s+(.*)$/.exec(line);
+    var ol = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+    if (ul || ol){
+      flushPara();
+      var kind = ul ? 'ul' : 'ol';
+      if (list !== kind){ closeList(); out.push('<' + kind + '>'); list = kind; }
+      out.push('<li>' + inlineMd((ul ? ul[1] : ol[1])) + '</li>');
+      i++; continue;
+    }
+
+    closeList();
+    para.push(line.trim());
+    i++;
+  }
+  flushPara();
+  closeList();
+  return out.join('\n');
+}
+
+/* ---------- 顶部状态机 ---------- */
+function renderSteps(){
+  var box = el('steps');
+  var st = STATE.state;
+  if (!st || !st.stages || !st.stages.length){ box.innerHTML = ''; return; }
+  var html = '';
+  for (var i = 0; i < st.stages.length; i++){
+    var s = st.stages[i];
+    var cls = s.status === 'done' ? 'done' : (s.status === 'active' ? 'active' : '');
+    html += '<div class="step ' + cls + '" title="' + esc(s.name + (s.at ? ' · ' + s.at : '')) + '">' +
+      '<div class="dot"></div>' +
+      '<div class="lbl">' + esc(s.id) + '</div>' +
+      '<div class="tm">' + esc(s.at || '—') + '</div>' +
+      '</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- 概览 ---------- */
+function renderOverview(){
+  var m = STATE.meta || {};
+  var counts = m.counts || {};
+  var qa = (STATE.qa && STATE.qa.report) || {};
+  var sched = STATE.schedule || {};
+
+  var cards = [
+    {k:'章节数', v:fmt(counts.chapters || 0), u:'章', cls:''},
+    {k:'总汉字数', v:fmt(counts.words || 0), u:'字', cls:''},
+    {k:'工程事实', v:fmt(counts.facts || 0), u:'条', cls:''},
+    {k:'冲突裁定', v:fmt(counts.conflicts || 0), u:'项', cls:''},
+    {k:'规范标准', v:fmt(counts.standards || 0), u:'部', cls:''},
+    {k:'QA 错误', v:fmt(counts.errors || 0), u:'处', cls:(counts.errors ? 'err' : 'ok')},
+    {k:'QA 警告', v:fmt(counts.warnings || 0), u:'处', cls:(counts.warnings ? 'warn' : 'ok')},
+    {k:'附件图', v:fmt(counts.attachments || 0), u:'张', cls:''}
+  ];
+
+  var html = '<h2 class="sec">项目概览</h2>';
+  html += '<div class="cards">';
+  for (var i = 0; i < cards.length; i++){
+    var c = cards[i];
+    html += '<div class="card ' + c.cls + '"><div class="k">' + c.k + '</div>' +
+      '<div class="v">' + c.v + '<span class="u">' + c.u + '</span></div></div>';
+  }
+  html += '</div>';
+
+  /* 进度计划摘要 */
+  if (sched && sched.items && sched.items.length){
+    var crit = 0;
+    for (var j = 0; j < sched.items.length; j++){ if (sched.items[j].critical) crit++; }
+    html += '<div class="panel"><h3>施工进度计划</h3>' +
+      '<div class="hint" style="margin:0">' + esc(sched.start || '—') + ' 至 ' + esc(sched.finish || '—') +
+      ' · 总工期 ' + esc(sched.total_days || '—') + ' 日历天（' + esc(sched.total_weeks || '—') + ' 周）' +
+      ' · 工序 ' + sched.items.length + ' 项，其中关键工序 ' + crit + ' 项</div></div>';
+  }
+
+  /* 章节速览 */
+  if (STATE.chapters.length){
+    html += '<div class="panel"><h3>章节完成度</h3><div class="tablewrap"><table><thead><tr>' +
+      '<th>章节</th><th>汉字数</th><th>贡献</th><th>Agent</th><th>问题</th></tr></thead><tbody>';
+    for (var k = 0; k < STATE.chapters.length; k++){
+      var ch = STATE.chapters[k];
+      var bad = (ch.issues || []).filter(function(x){ return x.level === 'error'; }).length;
+      html += '<tr><td>' + esc(ch.title) + '</td><td class="num">' + fmt(ch.words) + '</td>' +
+        '<td><span class="tag blue">' + esc(ch.contribution || '—') + '</span></td>' +
+        '<td class="mono">' + esc((ch.agents || []).join(', ') || '—') + '</td>' +
+        '<td>' + (bad ? '<span class="tag err">' + bad + ' 错误</span>' : '<span class="tag ok">通过</span>') + '</td></tr>';
+    }
+    html += '</tbody></table></div></div>';
+  }
+
+  /* 附件缩略图墙 */
+  html += '<h2 class="sec">附件图纸 <span class="cnt">' + STATE.attachments.length + ' 张 · 点击放大</span></h2>';
+  if (!STATE.attachments.length){
+    html += '<div class="panel"><div class="hint" style="margin:0">未找到附件图片（attachments/annex1..5 为空）。</div></div>';
+  } else {
+    html += '<div class="wall">';
+    for (var a = 0; a < STATE.attachments.length; a++){
+      var at = STATE.attachments[a];
+      html += '<div class="thumb" data-src="./files/' + encodeURI(at.path) + '" data-cap="' + esc(at.group_title + ' · ' + at.name) + '">' +
+        '<img src="./files/' + encodeURI(at.path) + '" alt="' + esc(at.name) + '" loading="lazy">' +
+        '<div class="cap"><b>' + esc(at.title) + '</b>' + esc(at.group_title) + '</div></div>';
+    }
+    html += '</div>';
+  }
+
+  el('view-overview').innerHTML = html;
+  bindWall(el('view-overview'));
+}
+
+/* ---------- 工程事实 ---------- */
+function renderFacts(){
+  var facts = STATE.facts || [];
+  var html = '<h2 class="sec">工程事实基线 <span class="cnt">' + facts.length + ' 条 · 引用编号 F-0xx</span></h2>';
+  html += '<div class="search"><input id="fact-q" placeholder="搜索编号 / 参数 / 取值 / 证据…" autocomplete="off">' +
+    '<span class="hint" id="fact-n" style="margin:0"></span></div>';
+  html += '<div class="tablewrap"><table><thead><tr>' +
+    '<th style="width:70px">编号</th><th style="width:170px">参数</th><th>取值</th>' +
+    '<th style="width:90px">单位</th><th style="width:230px">证据</th><th style="width:90px">状态</th></tr></thead>' +
+    '<tbody id="fact-body"></tbody></table></div>';
+  el('view-facts').innerHTML = html;
+
+  function draw(kw){
+    var body = el('fact-body');
+    if (!body) return;
+    var q = (kw || '').trim().toLowerCase();
+    var rows = '';
+    var n = 0;
+    for (var i = 0; i < facts.length; i++){
+      var f = facts[i];
+      var hay = [f.id, f.name, f.value, f.unit, f.evidence, f.status].join(' ').toLowerCase();
+      if (q && hay.indexOf(q) < 0) continue;
+      n++;
+      var st = f.status === 'confirmed'
+        ? '<span class="tag ok">已确认</span>'
+        : '<span class="tag warn">' + esc(f.status || '—') + '</span>';
+      rows += '<tr><td class="mono">' + esc(f.id) + '</td><td>' + esc(f.name) + '</td>' +
+        '<td>' + esc(f.value) + '</td><td>' + esc(f.unit) + '</td>' +
+        '<td style="color:var(--muted);font-size:12.5px">' + esc(f.evidence) + '</td>' +
+        '<td>' + st + '</td></tr>';
+    }
+    if (!n) rows = '<tr><td colspan="6" style="color:var(--muted)">没有匹配的事实条目</td></tr>';
+    body.innerHTML = rows;
+    el('fact-n').textContent = '匹配 ' + n + ' / ' + facts.length + ' 条';
+  }
+  draw('');
+  var input = el('fact-q');
+  if (input){
+    input.addEventListener('input', function(){ draw(this.value); });
+  }
+}
+
+/* ---------- 冲突裁定 ---------- */
+function renderConflicts(){
+  var list = STATE.conflicts || [];
+  var html = '<h2 class="sec">冲突裁定 <span class="cnt">' + list.length + ' 项 · 来源 A 与来源 B 的人工裁定结果</span></h2>';
+  if (!list.length){
+    html += '<div class="panel"><div class="hint" style="margin:0">未找到 data/project/conflicts.json。</div></div>';
+  }
+  for (var i = 0; i < list.length; i++){
+    var c = list[i];
+    var sevColor = c.severity === '高' ? 'var(--err)' : (c.severity === '中' ? 'var(--warn)' : 'var(--ok)');
+    var sevTag = c.severity === '高' ? 'err' : (c.severity === '中' ? 'warn' : 'ok');
+    html += '<div class="conf">' +
+      '<div class="top">' +
+        '<span class="sev" style="background:' + sevColor + '"></span>' +
+        '<span class="id">' + esc(c.id) + '</span>' +
+        '<span class="ttl">' + esc(c.description) + '</span>' +
+        '<span class="tag ' + sevTag + '">严重度 ' + esc(c.severity || '—') + '</span>' +
+        '<span class="tag">' + esc(c.status === 'resolved' ? '已裁定' : (c.status || '—')) + '</span>' +
+        '<span style="margin-left:auto;font-size:12px;color:var(--muted)">' + esc(c.decided_by || '') + '</span>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div class="vs">' +
+          '<div class="src"><div class="lb">来源 A</div>' + esc(c.source_a) + '</div>' +
+          '<div class="arrow">vs</div>' +
+          '<div class="src"><div class="lb">来源 B</div>' + esc(c.source_b) + '</div>' +
+        '</div>' +
+        '<div class="res"><div class="lb">裁定结论</div>' + inlineMd(c.resolution || '') + '</div>' +
+        (c.affected_chapters ? '<div style="margin-top:9px;font-size:12px;color:var(--muted)">影响章节：' + esc(c.affected_chapters) + '</div>' : '') +
+      '</div></div>';
+  }
+  el('view-conflicts').innerHTML = html;
+}
+
+/* ---------- 规范清单 ---------- */
+function renderStandards(){
+  var list = STATE.standards || [];
+  var html = '<h2 class="sec">规范标准清单 <span class="cnt">' + list.length + ' 部 · 现行性已核对</span></h2>';
+  html += '<div class="tablewrap"><table><thead><tr>' +
+    '<th style="width:66px">编号</th><th style="width:180px">标准号</th><th>名称</th>' +
+    '<th style="width:230px">用途</th><th style="width:110px">有效性</th></tr></thead><tbody>';
+  for (var i = 0; i < list.length; i++){
+    var s = list[i];
+    var ok = (s.validity || '').indexOf('现行') >= 0;
+    html += '<tr><td class="mono">' + esc(s.id) + '</td>' +
+      '<td class="mono">' + esc(s.code) + '</td>' +
+      '<td>' + esc(s.name) + '</td>' +
+      '<td style="color:var(--muted);font-size:12.5px">' + esc(s.usage) + '</td>' +
+      '<td>' + (ok ? '<span class="tag ok">' : '<span class="tag warn">') + esc(s.validity || '—') + '</span></td></tr>';
+  }
+  if (!list.length) html += '<tr><td colspan="5" style="color:var(--muted)">未找到规范清单</td></tr>';
+  html += '</tbody></table></div>';
+  el('view-standards').innerHTML = html;
+}
+
+/* ---------- 章节正文 ---------- */
+function renderChapterList(){
+  var chs = STATE.chapters || [];
+  var html = '<div class="chsplit"><div class="chlist" id="chlist">';
+  for (var i = 0; i < chs.length; i++){
+    var c = chs[i];
+    html += '<div class="it" data-id="' + esc(c.id) + '">' +
+      '<div class="t">' + esc(c.title) + '</div>' +
+      '<div class="m"><span>' + fmt(c.words) + ' 字</span><span>' + esc(c.contribution || '') + '</span>' +
+      '<span>' + esc((c.agents || []).join('/')) + '</span></div></div>';
+  }
+  if (!chs.length) html += '<div class="it" style="cursor:default;color:var(--muted)">未找到章节文件</div>';
+  html += '</div><div class="chbody" id="chbody"><div class="loading">正在载入章节…</div></div></div>';
+  el('view-chapters').innerHTML = html;
+
+  var items = el('chlist').querySelectorAll('.it[data-id]');
+  for (var k = 0; k < items.length; k++){
+    items[k].addEventListener('click', function(){
+      loadChapter(this.getAttribute('data-id'));
+    });
+  }
+  if (chs.length) loadChapter(chs[0].id);
+}
+
+function loadChapter(cid){
+  var items = el('chlist') ? el('chlist').querySelectorAll('.it[data-id]') : [];
+  for (var i = 0; i < items.length; i++){
+    if (items[i].getAttribute('data-id') === cid) items[i].classList.add('on');
+    else items[i].classList.remove('on');
+  }
+  var body = el('chbody');
+  body.innerHTML = '<div class="loading">正在载入 ' + esc(cid) + ' …</div>';
+  getJSON('chapter/' + encodeURIComponent(cid)).then(function(d){
+    STATE.currentChapter = d;
+    var head = '<div class="chhead"><h3>' + esc(d.title) + '</h3><div class="meta">' +
+      '<span class="tag blue">贡献 ' + esc(d.contribution || '—') + '</span>' +
+      '<span class="tag">Agent ' + esc((d.agents || []).join(' / ') || '—') + '</span>' +
+      '<span class="tag">' + fmt(d.words) + ' 汉字</span>' +
+      '<span class="tag">' + esc(d.run_id || '—') + '</span>' +
+      '</div>' +
+      ((d.skills && d.skills.length) ? '<div class="meta" style="margin-top:6px">技能：' + esc(d.skills.join(' · ')) + '</div>' : '') +
+      '</div>';
+    body.innerHTML = head + '<div class="md">' + mdToHtml(d.markdown) + '</div>';
+    bindWall(body);
+    body.scrollTop = 0;
+    window.scrollTo({top:0, behavior:'smooth'});
+  }).catch(function(err){
+    body.innerHTML = '<div class="banner bad">章节载入失败：' + esc(err.message) + '</div>';
+  });
+}
+
+/* ---------- 质量报告 ---------- */
+function renderQA(){
+  var wrap = STATE.qa || {};
+  var rep = wrap.report || {};
+  var live = wrap.live || (STATE.meta && STATE.meta.counts) || {};
+  var html = '<h2 class="sec">质量报告 <span class="cnt">' + esc(rep.generated_by || 'tools/qa_check.py') + '</span></h2>';
+
+  if (wrap.stale){
+    html += '<div class="banner">qa/qa_report.json 与当前 chapters/ 目录不一致（报告可能早于最新章节），' +
+      '下方统计以实时扫描为准，逐章问题清单来自报告。</div>';
+  }
+
+  html += '<div class="cards">' +
+    '<div class="card ' + (live.errors ? 'err' : 'ok') + '"><div class="k">错误</div><div class="v">' + fmt(live.errors || 0) + '<span class="u">处</span></div></div>' +
+    '<div class="card ' + (live.warnings ? 'warn' : 'ok') + '"><div class="k">警告</div><div class="v">' + fmt(live.warnings || 0) + '<span class="u">处</span></div></div>' +
+    '<div class="card"><div class="k">章节数</div><div class="v">' + fmt(live.chapters || 0) + '<span class="u">章</span></div></div>' +
+    '<div class="card"><div class="k">总汉字数</div><div class="v">' + fmt(live.words || 0) + '</div></div>' +
+    '<div class="card ' + (rep.passed ? 'ok' : 'err') + '"><div class="k">报告结论</div><div class="v" style="font-size:19px">' + (rep.passed ? '通过' : '未通过') + '</div></div>' +
+    '</div>';
+
+  /* 全局问题 */
+  var gi = rep.global_issues || [];
+  if (gi.length){
+    html += '<div class="panel"><h3>全局一致性问题（' + gi.length + '）</h3><ul style="margin:0;padding-left:20px">';
+    for (var g = 0; g < gi.length; g++){
+      html += '<li class="' + (gi[g].level === 'error' ? 'error' : 'warn') + '" style="font-size:13px">' +
+        esc(gi[g].detail) + ' <span class="tag">' + esc(gi[g].rule) + '</span></li>';
+    }
+    html += '</ul></div>';
+  }
+
+  /* 逐章 */
+  var chs = STATE.chapters || [];
+  html += '<h2 class="sec">逐章问题清单</h2>';
+  for (var i = 0; i < chs.length; i++){
+    var c = chs[i];
+    var issues = c.issues || [];
+    var errs = issues.filter(function(x){ return x.level === 'error'; }).length;
+    var warns = issues.length - errs;
+    var badge = errs ? '<span class="tag err">' + errs + ' 错误</span>'
+      : (warns ? '<span class="tag warn">' + warns + ' 警告</span>' : '<span class="tag ok">通过</span>');
+    html += '<div class="qach"><div class="h"><span class="nm">' + esc(c.title) + '</span>' +
+      '<span class="mono" style="font-size:11.5px;color:var(--muted)">' + esc(c.id) + '</span>' +
+      '<span class="tag">' + fmt(c.words) + ' 字</span>' + badge + '</div>';
+    if (!issues.length){
+      html += '<div class="empty">无问题记录。</div>';
+    } else {
+      html += '<ul>';
+      for (var j = 0; j < issues.length; j++){
+        var it = issues[j];
+        html += '<li class="' + (it.level === 'error' ? 'error' : 'warn') + '">' +
+          '<b>' + (it.level === 'error' ? '●' : '▲') + '</b> ' + esc(it.detail) +
+          ' <span class="tag" style="margin-left:6px">' + esc(it.rule) + '</span></li>';
+      }
+      html += '</ul>';
+    }
+    html += '</div>';
+  }
+  el('view-qa').innerHTML = html;
+}
+
+/* ---------- 灯箱 ---------- */
+function bindWall(scope){
+  var imgs = (scope || document).querySelectorAll('.thumb, .md img');
+  for (var i = 0; i < imgs.length; i++){
+    if (imgs[i].getAttribute('data-bound')) continue;
+    imgs[i].setAttribute('data-bound', '1');
+    imgs[i].addEventListener('click', function(ev){
+      ev.preventDefault();
+      var node = this;
+      var src = node.getAttribute('data-src') || node.getAttribute('src');
+      var cap = node.getAttribute('data-cap') || node.getAttribute('alt') || '';
+      openLightbox(src, cap);
+    });
+  }
+}
+
+function openLightbox(src, cap){
+  el('lightbox-img').src = src;
+  el('lightbox-cap').textContent = cap || '';
+  el('lightbox').classList.add('on');
+}
+
+el('lightbox').addEventListener('click', function(){
+  this.classList.remove('on');
+  el('lightbox-img').src = '';
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){
+    el('lightbox').classList.remove('on');
+  }
+});
+
+/* ---------- 主题 ---------- */
+function initTheme(){
+  var saved = null;
+  try { saved = localStorage.getItem('cod-theme'); } catch (e) {}
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+  el('theme-btn').addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : (cur === 'light' ? 'auto' : 'dark');
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('cod-theme', next); } catch (e) {}
+    this.textContent = '◐ ' + (next === 'auto' ? '跟随系统' : (next === 'dark' ? '深色' : '浅色'));
+  });
+  var cur = document.documentElement.getAttribute('data-theme');
+  el('theme-btn').textContent = '◐ ' + (cur === 'auto' ? '跟随系统' : (cur === 'dark' ? '深色' : '浅色'));
+}
+
+/* ---------- 导航 ---------- */
+var VIEWS = {
+  overview: function(){ renderOverview(); },
+  facts: function(){ renderFacts(); },
+  conflicts: function(){ renderConflicts(); },
+  standards: function(){ renderStandards(); },
+  chapters: function(){ renderChapterList(); },
+  qa: function(){ renderQA(); }
+};
+
+function switchView(name){
+  var btns = el('nav').querySelectorAll('button[data-view]');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].classList.toggle('on', btns[i].getAttribute('data-view') === name);
+  }
+  var views = document.querySelectorAll('.view');
+  for (var j = 0; j < views.length; j++){
+    views[j].classList.toggle('on', views[j].id === 'view-' + name);
+  }
+  if (VIEWS[name]) VIEWS[name]();
+  if (location.hash !== '#' + name){
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  }
+}
+
+function bindNav(){
+  var btns = el('nav').querySelectorAll('button[data-view]');
+  for (var i = 0; i < btns.length; i++){
+    btns[i].addEventListener('click', function(){
+      switchView(this.getAttribute('data-view'));
+    });
+  }
+}
+
+/* ---------- 启动 ---------- */
+function boot(){
+  initTheme();
+  bindNav();
+
+  getJSON('meta').then(function(meta){
+    STATE.meta = meta;
+    el('subtitle').textContent = 'Agent 工作流工作台 · ' + (meta.project || '') +
+      ' · 数据目录 ' + (meta.data_dir || '—');
+    el('meta-version').textContent = 'v' + (meta.version || '—');
+    el('meta-run').textContent = 'Python ' + (meta.python || '—');
+    el('navfoot').innerHTML = '生成时间<br>' + esc(meta.generated_at || '—') +
+      '<br><br>数据来源<br>' + esc(meta.data_source || '—');
+    if (!meta.has_data){
+      el('banner').innerHTML = '<div class="banner bad">未找到项目数据，请用 <code>--data-dir</code> 指定包含 ' +
+        '<code>data/ chapters/ qa/</code> 的目录后重新启动。</div>';
+    }
+    return Promise.all([
+      getJSON('state').catch(function(){ return null; }),
+      getJSON('chapters').catch(function(){ return {chapters: []}; }),
+      getJSON('facts').catch(function(){ return {facts: []}; }),
+      getJSON('conflicts').catch(function(){ return {conflicts: []}; }),
+      getJSON('standards').catch(function(){ return {standards: []}; }),
+      getJSON('attachments').catch(function(){ return {attachments: []}; }),
+      getJSON('qa').catch(function(){ return null; }),
+      getJSON('schedule').catch(function(){ return {}; })
+    ]);
+  }).then(function(res){
+    STATE.state = res[0];
+    STATE.chapters = (res[1] && res[1].chapters) || [];
+    STATE.facts = (res[2] && res[2].facts) || [];
+    STATE.conflicts = (res[3] && res[3].conflicts) || [];
+    STATE.standards = (res[4] && res[4].standards) || [];
+    STATE.attachments = (res[5] && res[5].attachments) || [];
+    STATE.qa = res[6];
+    STATE.schedule = res[7] || {};
+    renderSteps();
+    var hash = (location.hash || '').replace('#', '');
+    switchView(VIEWS[hash] ? hash : 'overview');
+  }).catch(function(err){
+    el('banner').innerHTML = '<div class="banner bad">无法连接本地服务：' + esc(err.message) + '</div>';
+    el('subtitle').textContent = '加载失败';
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
