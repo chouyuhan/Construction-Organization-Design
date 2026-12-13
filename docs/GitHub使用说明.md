@@ -916,13 +916,13 @@ pip install numpy matplotlib python-docx openpyxl pypdf pymupdf ezdxf pillow pyi
 ### 11.2 生成数据与图件
 
 ```powershell
-python tools\build_data.py            # data/ 下三个 JSON
-python tools\figs\fig_civil.py      # 图 6-1~6-4
-python tools\figs\draw_annex1.py    # 附件1 的 DXF + PNG
+python tools\build_data.py          # data/ 下三个 JSON
 python tools\figs\fig_flow.py       # 图 3-1~3-3
 python tools\figs\fig_scaffold.py   # 图 6-5、6-6
 python tools\figs\fig_schedule.py   # 图 4-1、4-2
 python tools\figs\fig_site.py       # 图 7-1
+python tools\figs\draw_annex1.py    # 附件1 的 DXF + PNG
+python tools\figs\fig_civil.py      # 图 6-1~6-4（必须最后跑，覆盖 draw_annex1 出的 PNG）
 ```
 
 ### 11.3 校验与组稿

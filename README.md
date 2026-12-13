@@ -240,12 +240,14 @@ words: 8076
 python tools\build_data.py
 
 # 2) 12 张图：5 个 matplotlib 脚本 + 1 个 ezdxf 脚本（附件1 出 DXF）
-python tools\figs\fig_civil.py       # 图 6-1~6-4（附件1/2）
-python tools\figs\draw_annex1.py     # 附件1 的 fig6-1/fig6-2，ezdxf 重画 + DXF
+#    顺序有讲究：draw_annex1.py 会用 dxf_lib 重画并覆盖 fig6-1/fig6-2 的 PNG，
+#    所以它必须放在 fig_civil.py 之前；fig_civil.py 再跑一次，交付的才是最终版 PNG。
 python tools\figs\fig_flow.py        # 图 3-1 / 3-2 / 3-3
 python tools\figs\fig_scaffold.py    # 图 6-5 / 6-6（附件3）
 python tools\figs\fig_schedule.py    # 图 4-1 / 4-2（附件4，读 schedule.json）
 python tools\figs\fig_site.py        # 图 7-1（附件5）
+python tools\figs\draw_annex1.py     # 附件1 的 fig6-1/fig6-2，ezdxf 出 DXF + PNG
+python tools\figs\fig_civil.py       # 图 6-1~6-4（附件1/2）—— 必须最后跑，覆盖上面那版 PNG
 
 # 3) 质量校验：0 错误 0 警告才算通过
 python tools\qa_check.py
@@ -264,13 +266,16 @@ python apps\harness\backend\build_exe.py
 一条命令重出全部图件（PowerShell）：
 
 ```powershell
-Get-ChildItem tools\figs\fig_*.py, tools\figs\draw_annex1.py | ForEach-Object { python $_.FullName }
+# 注意 draw_annex1.py 要排在 fig_civil.py 之前（原因见上面第 2 步的注释）
+$order = 'fig_flow.py','fig_scaffold.py','fig_schedule.py','fig_site.py','draw_annex1.py','fig_civil.py'
+$order | ForEach-Object { python (Join-Path 'tools\figs' $_) }
+python tools\figs\make_social_preview.py   # 顺带重出仓库社交预览图（可选）
 ```
 
 bash 版本：
 
 ```bash
-for f in tools/figs/fig_*.py tools/figs/draw_annex1.py; do python "$f"; done
+for f in fig_flow fig_scaffold fig_schedule fig_site draw_annex1 fig_civil; do python "tools/figs/$f.py"; done
 python tools/qa_check.py && python tools/build_docx.py && python tools/build_docx.py --report && python tools/build_pdf.py
 ```
 
