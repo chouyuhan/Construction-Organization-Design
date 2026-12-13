@@ -229,7 +229,7 @@ git branch -d fix/基坑深度-5.45
 | `deliverables/施工组织设计.pdf` | 2,604,100 B（约 2.48 MB） | **直接入库** |
 | `deliverables/Agent工作流使用报告.docx` | 60,849 B | 直接入库 |
 | `deliverables/Agent工作流使用报告.pdf` | 506,767 B | 直接入库 |
-| `dist/ConstructionHarness.exe` | 11,650,620 B（约 11.1 MiB） | **直接入库**，同时作为 Release 资产 |
+| `dist/ConstructionHarness.exe` | 11,650,400 B（约 11.1 MiB） | **直接入库**，同时作为 Release 资产 |
 | `attachments/**/*.png` | 12 张共 2,427,865 B | 直接入库（正文要引用，必须能预览） |
 | `tools/bin/`（D2、PlantUML） | 40 MB 以上 | **不入库**，`.gitignore` 已忽略 |
 
@@ -450,7 +450,7 @@ if ($LASTEXITCODE -ne 0) { Write-Error 'QA 未通过，不要推送' }
 
 | 资产 | 来源 | 说明 |
 | --- | --- | --- |
-| `ConstructionHarness.exe` | `dist/` | 单文件工作台，11,650,620 B（约 11.1 MiB） |
+| `ConstructionHarness.exe` | `dist/` | 单文件工作台，11,650,400 B（约 11.1 MiB） |
 | `ConstructionHarness.exe.sha256` | 打包后计算 | 校验值，防止下载损坏或被篡改 |
 | `施工组织设计.pdf` | `deliverables/` | 125 页，2,604,100 B |
 | `Agent工作流使用报告.pdf` | `deliverables/` | 18 页，506,767 B |

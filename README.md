@@ -34,7 +34,7 @@
 
 ## 30 秒上手
 
-1. 下载 [`dist/ConstructionHarness.exe`](dist/ConstructionHarness.exe)（11,650,620 B，约 11.1 MiB，单文件，免安装，不联网）。
+1. 下载 [`dist/ConstructionHarness.exe`](dist/ConstructionHarness.exe)（11,650,400 B，约 11.1 MiB，单文件，免安装，不联网）。
 2. 双击运行。程序自动在 `127.0.0.1:8765` 起本地服务，并用默认浏览器打开页面（端口被占用则自动顺延 8766、8767 …，最多试 20 个）。
 3. 页面顶部是状态机进度条（INTAKE → FACTBASE → CONFLICT → STANDARDS → OUTLINE → DRAFT → QA → ASSEMBLE → EXPORTED），左侧六个视图：
 
@@ -167,7 +167,7 @@ Construction-Organization-Design/
 | `deliverables/施工组织设计.pdf` | 成品 PDF，逐页目视校核过 | 2,604,100 B / 125 页 |
 | `deliverables/Agent工作流使用报告.docx` | 报告成品 Word | 60,849 B |
 | `deliverables/Agent工作流使用报告.pdf` | 报告成品 PDF | 506,767 B / 18 页 |
-| `dist/ConstructionHarness.exe` | 离线工作台单文件 exe | 11,650,620 B（约 11.1 MiB） |
+| `dist/ConstructionHarness.exe` | 离线工作台单文件 exe | 11,650,400 B（约 11.1 MiB） |
 | `qa/qa_report.json` | 质量校验结果（每章问题清单 + 全局一致性） | 21,417 B |
 
 12 张 PNG 合计 2,427,865 B（约 2.3 MB），每张另有同尺寸 SVG 便于无损缩放；附件 1 的 `.dxf` 可在 AutoCAD / QCAD / LibreCAD 中打开并增量修改。
