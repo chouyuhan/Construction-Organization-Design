@@ -4,9 +4,13 @@
 设计要点：
   1. 纯 Python 3 标准库（http.server / json / socket / webbrowser / threading），
      零第三方依赖，便于 PyInstaller 打成体积很小的单文件 exe；
-  2. 离线、本地单用户：只监听 127.0.0.1，不联网、不连数据库、不打包密钥；
-  3. 数据只读：把仓库里的 data/ chapters/ qa/ attachments/ runs/ 以 JSON 形式
-     暴露给前端单页应用；
+     PDF 解析用可选的 PyMuPDF，缺失时降级为「仅登记不解析」。
+  2. 本地单用户：只监听 127.0.0.1，不连数据库、不打包密钥；
+     仓库数据只读——写入仅限 %APPDATA%\\ConstructionHarness\\（模型配置、上传件、
+     运行留痕）与仓库的 runs/ 留痕层。
+  3. model + harness：/api/chat 把仓库的工程数据以工具的形式暴露给模型，
+     用 SSE 实时回传「状态 / 思考 / 步骤 / 工具调用 / 答案」，并在每次调用后
+     落盘 RunRecord（runs/<run_id>.json）。
   4. 双击 exe 即：选端口 -> 起服务 -> 打开默认浏览器；端口被占用自动顺延；
   5. 已运行实例通过 %TEMP% 下的实例文件 + HTTP 探活识别，避免重复开服务。
 
@@ -15,6 +19,7 @@
                    [--host 127.0.0.1] [--new-instance]
 """
 import argparse
+import base64
 import io
 import json
 import mimetypes
@@ -26,14 +31,25 @@ import tempfile
 import threading
 import time
 import webbrowser
+import zipfile
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
+
+import agent
+import config_store
+
+# 可选的 PDF 解析器：缺失时 PDF 仅登记不解析，不影响服务启动
+try:
+    import pymupdf as fitz
+except Exception:  # pragma: no cover - 取决于运行环境
+    fitz = None
 
 # --------------------------------------------------------------------------
 # 全局常量
 # --------------------------------------------------------------------------
 APP_NAME = 'ConstructionHarness'
-APP_VERSION = '1.0.0'
+APP_VERSION = '1.1.0'
 PROJECT_NAME = '同济大学新建综合楼区工程'
 
 PORT_TRIES = 20              # 端口被占用时最多顺延多少个
@@ -41,6 +57,24 @@ LOG_MAX_BYTES = 1024 * 1024  # 日志单文件上限 1 MB
 LOG_KEEP_CHARS = 200000      # 截断时保留的尾部字符数
 
 IMAGE_EXT = ('.png', '.jpg', '.jpeg', '.svg', '.webp', '.gif')
+
+# 上传件分类
+UPLOAD_IMAGE_EXT = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
+UPLOAD_PDF_EXT = ('.pdf',)
+UPLOAD_DWG_EXT = ('.dwg',)
+UPLOAD_TEXT_EXT = ('.txt', '.md', '.csv', '.json')
+MAX_UPLOAD_BYTES = 40 * 1024 * 1024   # 单文件上限 40 MB
+
+# 交付物白名单（导出 ZIP 只能打这些文件）
+DELIVERABLE_FILES = (
+    ('施工组织设计.docx', '施工组织设计.docx'),
+    ('施工组织设计.pdf', '施工组织设计.pdf'),
+    ('Agent工作流使用报告.docx', 'Agent工作流使用报告.docx'),
+    ('Agent工作流使用报告.pdf', 'Agent工作流使用报告.pdf'),
+)
+
+# 附件目录白名单
+ANNEX_GROUPS = ('annex1', 'annex2', 'annex3', 'annex4', 'annex5')
 
 # 附件目录 -> 中文标题
 ATTACHMENT_TITLES = {
@@ -155,7 +189,7 @@ def looks_like_data_root(path):
     """判断一个目录是否是本项目的数据根（含 data/ 或 chapters/ 等）。"""
     if not path or not os.path.isdir(path):
         return False
-    for name in ('data', 'chapters', 'qa', 'attachments', 'runs'):
+    for name in ('data', 'chapters', 'qa', 'attachments', 'runs', 'deliverables'):
         if os.path.isdir(os.path.join(path, name)):
             return True
     return False
@@ -290,6 +324,7 @@ class DataStore(object):
     def __init__(self, root, source):
         self.root = root
         self.source = source
+        self.project = PROJECT_NAME
 
     # ---- 基础 ----
     def path(self, *parts):
@@ -342,6 +377,14 @@ class DataStore(object):
             else:
                 items.append(data)
         return items
+
+    def run_records(self, limit=50):
+        """运行留痕：仓库 runs/ 里的记录 + %APPDATA% 里的本地记录。"""
+        items = list(self.runs())
+        for rec in config_store.list_run_records(limit):
+            items.append(rec)
+        items.sort(key=lambda r: str(r.get('started_at') or ''), reverse=True)
+        return items[:limit]
 
     def state(self):
         data = self.read_json('runs/state.json')
@@ -554,6 +597,108 @@ class DataStore(object):
 
 
 # --------------------------------------------------------------------------
+# 上传解析（图片多模态 / PDF 本地解析 / DWG 仅登记）
+# --------------------------------------------------------------------------
+
+def classify_upload(name):
+    """按扩展名判定上传件类型。"""
+    ext = os.path.splitext(name or '')[1].lower()
+    if ext in UPLOAD_IMAGE_EXT:
+        return 'image'
+    if ext in UPLOAD_PDF_EXT:
+        return 'pdf'
+    if ext in UPLOAD_DWG_EXT:
+        return 'dwg'
+    if ext in UPLOAD_TEXT_EXT:
+        return 'text'
+    return 'unknown'
+
+
+def parse_upload(name, raw):
+    """解析上传件，返回 (描述 dict, 落盘路径)。
+
+    - 图片：转 base64 data URL，随消息作为多模态输入；
+    - PDF：上游不收 PDF 原文件（实测 HTTP 400），故本地提取文字；
+    - DWG：专有二进制，无解析器，仅登记；
+    - 文本：直接读入。
+    """
+    kind = classify_upload(name)
+    safe = re.sub(r'[^A-Za-z0-9_.\-一-鿿]', '_', name or 'upload')
+    size = len(raw or b'')
+    info = {'name': name, 'kind': kind, 'size': size}
+
+    if kind == 'image':
+        mime = 'image/png' if name.lower().endswith('.png') else 'image/jpeg'
+        if name.lower().endswith('.webp'):
+            mime = 'image/webp'
+        elif name.lower().endswith('.gif'):
+            mime = 'image/gif'
+        info['data_url'] = 'data:%s;base64,%s' % (mime, base64.b64encode(raw).decode('ascii'))
+        info['note'] = '将以多模态图片输入发送给模型'
+        return info, None
+
+    if kind == 'pdf':
+        path = os.path.join(config_store.upload_dir(), safe)
+        try:
+            with io.open(path, 'wb') as f:
+                f.write(raw)
+        except Exception as exc:
+            log('保存上传 PDF 失败: %r' % exc)
+            info['note'] = '保存失败'
+            return info, None
+        if fitz is None:
+            info['note'] = '已保存，但当前环境无 PyMuPDF，未解析文字'
+            return info, path
+        try:
+            doc = fitz.open(stream=raw, filetype='pdf')
+            pages = []
+            for i in range(min(doc.page_count, 60)):
+                text = doc.load_page(i).get_text('text') or ''
+                if text.strip():
+                    pages.append('【第 %d 页】\n%s' % (i + 1, text.strip()))
+            doc.close()
+            info['pages'] = len(pages)
+            info['text'] = '\n\n'.join(pages)[:40000]
+            info['note'] = '已提取 %d 页文字' % len(pages) if pages else '未提取到文字（可能是扫描件）'
+        except Exception as exc:
+            info['note'] = '解析失败：%s' % exc
+        return info, path
+
+    if kind == 'dwg':
+        path = os.path.join(config_store.upload_dir(), safe)
+        try:
+            with io.open(path, 'wb') as f:
+                f.write(raw)
+        except Exception:
+            pass
+        info['note'] = '已登记，未解析（DWG 为专有二进制格式）'
+        return info, path
+
+    if kind == 'text':
+        try:
+            info['text'] = raw.decode('utf-8', 'replace')[:20000]
+            info['note'] = '已读取文本 %d 字' % len(info['text'])
+        except Exception as exc:
+            info['note'] = '读取失败：%s' % exc
+        return info, None
+
+    info['note'] = '不支持的类型，仅登记'
+    return info, None
+
+
+def build_zip(entries):
+    """把 (归档名, 源文件路径) 列表打成 ZIP 字节流。"""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for arcname, src in entries:
+            try:
+                zf.write(src, arcname)
+            except Exception as exc:
+                log('打包失败 %s: %r' % (arcname, exc))
+    return buf.getvalue()
+
+
+# --------------------------------------------------------------------------
 # HTTP 处理
 # --------------------------------------------------------------------------
 class HarnessHandler(BaseHTTPRequestHandler):
@@ -597,6 +742,22 @@ class HarnessHandler(BaseHTTPRequestHandler):
 
     def do_HEAD(self):
         self._handle(head=True)
+
+    def do_POST(self):
+        try:
+            parsed = urlparse(self.path)
+            path = unquote(parsed.path or '/')
+            if path.startswith('/api/'):
+                return self.serve_post_api(path[len('/api/'):].strip('/'))
+            return self.send_error_json(404, 'not found', path=path)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as exc:
+            log('POST 处理异常 %s: %r' % (self.path, exc))
+            try:
+                self.send_error_json(500, 'internal error', detail=str(exc))
+            except Exception:
+                pass
 
     def _handle(self, head=False):
         parsed = urlparse(self.path)
@@ -668,14 +829,199 @@ class HarnessHandler(BaseHTTPRequestHandler):
                     break
             return self.send_json({'report': report, 'live': live, 'stale': stale})
         if route == 'runs':
-            return self.send_json({'runs': store.runs()})
+            return self.send_json({'runs': store.run_records()})
         if route == 'attachments':
             return self.send_json({'attachments': store.attachments()})
         if route == 'state':
             return self.send_json(store.state())
         if route == 'summary':
             return self.send_json(store.summary())
+        if route == 'model':
+            return self.send_json(config_store.public_model())
+        if route == 'layers':
+            return self.send_json({'layers': [{'id': c, 'index': i, 'code': c, 'name': n, 'desc': d}
+                                              for i, (c, n, d) in enumerate(agent.LAYERS, 1)],
+                                   'domains': list(agent.CONTEXT_DOMAINS),
+                                   'tools': [{'name': t['function']['name'],
+                                              'description': t['function']['description']}
+                                             for t in agent.TOOLS]})
+        if route == 'run_records':
+            return self.send_json({'runs': store.run_records(limit=100)})
+        if route == 'export/design':
+            return self.serve_export_design()
+        if route.startswith('export/annex/'):
+            group = route[len('export/annex/'):].strip('/')
+            return self.serve_export_annex(group)
         return self.send_error_json(404, 'unknown api', route=route)
+
+    # ---- POST 路由 ----
+    def serve_post_api(self, route):
+        if route == 'model':
+            return self.api_model_save()
+        if route == 'chat':
+            return self.api_chat()
+        if route == 'upload':
+            return self.api_upload()
+        return self.send_error_json(404, 'unknown api', route=route)
+
+    def read_json_body(self, limit=64 * 1024 * 1024):
+        """读取请求体并解析 JSON。"""
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+        except (TypeError, ValueError):
+            length = 0
+        if length <= 0:
+            return {}
+        if length > limit:
+            raise ValueError('请求体过大')
+        raw = self.rfile.read(length)
+        if not raw:
+            return {}
+        try:
+            return json.loads(raw.decode('utf-8', 'replace'))
+        except Exception:
+            return {}
+
+    # ---- 模型配置 ----
+    def api_model_save(self):
+        body = self.read_json_body(1024 * 1024)
+        cfg = body.get('model') if isinstance(body.get('model'), dict) else body
+        current = config_store.load_model()
+        # 前端只在用户真的重新输入时才带 key；打码值与空值都应保留原有 key，
+        # 否则「保存」一次就会把已配置的 Key 抹掉。
+        incoming_key = str(cfg.get('key') or '').strip()
+        masked = incoming_key.count('*') >= 4
+        if not incoming_key or masked:
+            cfg = dict(cfg)
+            cfg['key'] = current.get('key') or ''
+        saved = config_store.save_model(cfg)
+        return self.send_json(config_store.public_model(saved))
+
+    # ---- 对话（model + harness，SSE 事件流）----
+    def api_chat(self):
+        body = self.read_json_body()
+        question = str(body.get('text') or body.get('question') or '').strip()
+        history = body.get('history') if isinstance(body.get('history'), list) else []
+        selection = body.get('selection') if isinstance(body.get('selection'), list) else []
+        uploads = body.get('uploads') if isinstance(body.get('uploads'), list) else []
+        run_id = str(body.get('run_id') or '').strip() or None
+
+        cfg = config_store.load_model()
+        cfg['selection'] = selection
+
+        if not cfg.get('key'):
+            return self.send_error_json(400, '未配置模型 API Key，请在「模型」面板中设置')
+        if not question and not uploads:
+            return self.send_error_json(400, '缺少输入内容')
+
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Accel-Buffering', 'no')
+        # SSE 没有 Content-Length，必须显式声明连接结束，否则客户端会一直等
+        self.send_header('Connection', 'close')
+        self.end_headers()
+        self.close_connection = True
+
+        def emit(obj):
+            try:
+                data = json.dumps(obj, ensure_ascii=False)
+                self.wfile.write(('data: ' + data + '\n\n').encode('utf-8'))
+                self.wfile.flush()
+            except Exception:
+                pass
+
+        try:
+            for event in agent.agent_loop(question, history, cfg, uploads, self.store, run_id):
+                emit(event)
+        except Exception as exc:
+            log('Agent 循环异常: %r' % exc)
+            emit({'type': 'error', 'message': '执行异常：%s' % exc})
+        finally:
+            try:
+                self.wfile.write(b'data: [DONE]\n\n')
+                self.wfile.flush()
+            except Exception:
+                pass
+
+    # ---- 上传 ----
+    def api_upload(self):
+        body = self.read_json_body()
+        name = str(body.get('name') or 'upload.bin')
+        raw_b64 = body.get('data') or body.get('data_url') or ''
+        if isinstance(raw_b64, str) and ',' in raw_b64 and raw_b64.startswith('data:'):
+            raw_b64 = raw_b64.split(',', 1)[1]
+        try:
+            raw = base64.b64decode(raw_b64) if raw_b64 else b''
+        except Exception:
+            return self.send_error_json(400, '文件数据不是合法 base64')
+        if not raw:
+            return self.send_error_json(400, '文件内容为空')
+        if len(raw) > MAX_UPLOAD_BYTES:
+            return self.send_error_json(400, '文件超过 %d MB 上限' % (MAX_UPLOAD_BYTES // 1048576))
+
+        info, path = parse_upload(name, raw)
+        if path:
+            info['stored'] = os.path.basename(path)
+        return self.send_json({'upload': info})
+
+    # ---- 导出 ----
+    def serve_export_design(self):
+        root = self.store.root
+        if not root:
+            return self.send_error_json(404, 'no data dir')
+        entries = []
+        for stored, arcname in DELIVERABLE_FILES:
+            src = safe_join(root, 'deliverables/' + stored)
+            if src and os.path.isfile(src):
+                entries.append((arcname, src))
+        if not entries:
+            return self.send_error_json(404, '未找到交付物文件')
+        body = build_zip(entries)
+        self._send_attachment(body, 'construction-design-deliverables.zip')
+        return None
+
+    def serve_export_annex(self, group):
+        root = self.store.root
+        if not root:
+            return self.send_error_json(404, 'no data dir')
+        if group not in ANNEX_GROUPS:
+            return self.send_error_json(400, 'bad annex group', group=group)
+        ddir = safe_join(root, 'attachments/' + group)
+        if not ddir or not os.path.isdir(ddir):
+            return self.send_error_json(404, '附件目录不存在', group=group)
+        entries = []
+        for fname in sorted(os.listdir(ddir)):
+            src = os.path.join(ddir, fname)
+            if os.path.isfile(src):
+                entries.append(('%s/%s' % (group, fname), src))
+        if not entries:
+            return self.send_error_json(404, '附件目录为空', group=group)
+        body = build_zip(entries)
+        self._send_attachment(body, '%s.zip' % group)
+        return None
+
+    def _send_attachment(self, body, filename):
+        """以附件形式发送 ZIP（带 Content-Disposition）。
+
+        中文文件名按 RFC 5987 用 filename*=UTF-8'' 给出，并同时给一个 ASCII 兜底名。
+        """
+        try:
+            ascii_name = filename.encode('ascii', 'ignore').decode('ascii') or 'download.zip'
+            quoted = urllib.parse.quote(filename, safe='')
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Length', str(len(body)))
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('X-Content-Type-Options', 'nosniff')
+            self.send_header('Content-Disposition',
+                             'attachment; filename="%s"; filename*=UTF-8\'\'%s' % (ascii_name, quoted))
+            self.end_headers()
+            if self.command != 'HEAD':
+                self.wfile.write(body)
+        except Exception:
+            pass
+        return True
 
     def api_meta(self):
         store = self.store
@@ -828,7 +1174,7 @@ def open_browser_later(url, delay=0.8):
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog='ConstructionHarness',
-        description='同济大学新建综合楼区工程 —— 施工组织设计 Agent 工作台（本地只读）')
+        description='施工组织设计文本生成DSHA —— model+harness 工作台（本地服务）')
     parser.add_argument('--port', type=int, default=8765, help='起始端口，默认 8765')
     parser.add_argument('--host', default='127.0.0.1', help='监听地址，默认仅本机')
     parser.add_argument('--no-browser', action='store_true', help='不自动打开浏览器')
