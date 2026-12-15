@@ -217,6 +217,24 @@ git pull --ff-only
 git branch -d fix/基坑深度-5.45
 ```
 
+### 3.5 没有 gh CLI 时的分支直推
+
+本机未安装 `gh`，`Issue` 与 `PR` 只能在网页上补开。若一次改动较大、希望先在远端留档再进主干，可先推分支、再把主干快进到该分支：
+
+```powershell
+git switch -c feat/harness-agent-workbench
+git add -A
+git commit -m "feat(harness): 新增 model+harness 工作台后端代理与 SSE 事件流"
+git push -u origin feat/harness-agent-workbench
+# 远端分支已留档，PR 可随后在网页补开
+
+git switch main
+git merge --ff-only feat/harness-agent-workbench
+git push origin main
+```
+
+这条路径绕过了 3.1 的「PR 后合并」环节，属于 3.1 规则的例外，仅在单人仓库、无人协作评审时使用；多人协作时仍应走 PR。
+
 ---
 
 ## 四、大文件与 Git LFS
@@ -227,13 +245,13 @@ git branch -d fix/基坑深度-5.45
 | --- | --- | --- |
 | `deliverables/施工组织设计.docx` | 2,373,353 B（约 2.26 MB） | **直接入库** |
 | `deliverables/施工组织设计.pdf` | 2,604,100 B（约 2.48 MB） | **直接入库** |
-| `deliverables/Agent工作流使用报告.docx` | 62,322 B | 直接入库 |
-| `deliverables/Agent工作流使用报告.pdf` | 568,133 B | 直接入库 |
-| `dist/ConstructionHarness.exe` | 11,650,400 B（约 11.1 MiB） | **直接入库**，同时作为 Release 资产 |
+| `deliverables/Agent工作流使用报告.docx` | 63,514 B | 直接入库 |
+| `deliverables/Agent工作流使用报告.pdf` | 573,223 B | 直接入库 |
+| `dist/ConstructionHarness.exe` | 42,578,253 B（约 40.6 MiB） | **直接入库**，同时作为 Release 资产 |
 | `attachments/**/*.png` | 12 张共 2,427,865 B | 直接入库（正文要引用，必须能预览） |
 | `tools/bin/`（D2、PlantUML） | 40 MB 以上 | **不入库**，`.gitignore` 已忽略 |
 
-结论：**本仓库不需要 Git LFS**。全部入库文件都在 12 MB 以内，远低于 GitHub 单文件 100 MB 硬上限与 50 MB 警告线；实测工作树 95 个文件合计 **21,678,075 B（20.67 MiB）**，普通 clone 即可。
+结论：**本仓库不需要 Git LFS**。除 `dist/ConstructionHarness.exe`（约 40.6 MiB）外，其余入库文件都在 12 MB 以内，全部远低于 GitHub 单文件 100 MB 硬上限与 50 MB 警告线；普通 clone 即可。exe 体积偏大是因为打进了 PyMuPDF（约 30 MiB，用于解析上传的 PDF）与 `deliverables/`（约 5 MiB，用于「导出设计文本」按钮），用 `build_exe.py --no-pdf` 可打出不含 PyMuPDF 的更小版本（PDF 仅登记不解析）。
 
 ### 4.2 什么情况下才启用 LFS
 
@@ -512,7 +530,7 @@ Release 里的**资产名必须是 ASCII**：`action-gh-release` 内部按 glob 
 
 | 资产（Release 上的名字） | 来源 | 说明 |
 | --- | --- | --- |
-| `ConstructionHarness.exe` | `dist/` | 单文件工作台，CI 打包 11,408,025 B（本地打包 11,650,400 B，见下） |
+| `ConstructionHarness.exe` | `dist/` | 单文件工作台，含 PyMuPDF（本地打包 42,578,253 B，见下） |
 | `ConstructionHarness.exe.sha256` | 打包后计算 | 校验值，防止下载损坏或被篡改 |
 | `Construction-Organization-Design.pdf` | `deliverables/施工组织设计.pdf` | 125 页，2,604,100 B |
 | `Agent-Workflow-Report.pdf` | `deliverables/Agent工作流使用报告.pdf` | 18 页，568,133 B |

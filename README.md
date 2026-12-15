@@ -1,10 +1,10 @@
 # 施工组织设计 · Agent 工作流交付仓库
 
-> 用 Agent 工作流（DeepSeek Harness · Agent Teams）从零生成一份完整的《施工组织设计》：8 章正文、5 个附件、12 张工程图、1 份 Agent 工作流使用报告、1 个离线网页工作台、1 个单文件 exe。
+> 用 Agent 工作流（DeepSeek Harness · Agent Teams）从零生成一份完整的《施工组织设计》：8 章正文、5 个附件、12 张工程图、1 份 Agent 工作流使用报告、1 个 model+harness 网页工作台、1 个单文件 exe。
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![PyInstaller](https://img.shields.io/badge/PyInstaller-6.22-FF6B35)
-![exe](https://img.shields.io/badge/exe-单文件%20%7C%20免安装%20%7C%20离线-2ea44f)
+![exe](https://img.shields.io/badge/exe-单文件%20%7C%20免安装%20%7C%20本地运行-2ea44f)
 ![GB/T 50502-2009](https://img.shields.io/badge/GB%2FT%2050502--2009-建筑施工组织设计规范-1f4e79)
 ![QA](https://img.shields.io/badge/QA-0%20error%20%7C%200%20warn-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
@@ -25,7 +25,7 @@
 | 图件源 | 12 张图的 PNG/SVG，附件 1 另附可编辑 DXF | [`attachments/`](attachments) |
 | 结构化事实 | 32 条工程事实、9 条冲突裁定、40 条现行规范 | [`data/`](data) |
 | 成品 | 施工组织设计 docx/pdf、报告 docx/pdf | [`deliverables/`](deliverables) |
-| 工作台 | 离线只读浏览网页 + 单文件 exe | [`apps/harness/`](apps/harness)、[`dist/`](dist) |
+| 工作台 | model+harness 工作台（可生成、可浏览）+ 单文件 exe | [`apps/harness/`](apps/harness)、[`dist/`](dist) |
 | 可复现脚本 | 校验、绘图、组稿、打包 | [`tools/`](tools) |
 
 一句话概括设计取舍：**正文、图件、数据、成品全部由脚本或 Markdown 生成，任何一张图都不许手改**；数字只有一处权威来源（[`docs/写作规范与事实基线.md`](docs/写作规范与事实基线.md)），其余全部由它派生。
@@ -34,18 +34,17 @@
 
 ## 30 秒上手
 
-1. 取 exe（二选一）：仓库内直接下 [`dist/ConstructionHarness.exe`](dist/ConstructionHarness.exe)（11,650,400 B，约 11.1 MiB）；或从 [Releases](https://github.com/chouyuhan/Construction-Organization-Design/releases/latest) 下 CI 打包版（11,408,025 B，附 `.sha256` 可校验）。两者功能一致，单文件、免安装、不联网。
+1. 取 exe（二选一）：仓库内直接下 [`dist/ConstructionHarness.exe`](dist/ConstructionHarness.exe)（42,578,253 B，约 40.6 MiB）；或从 [Releases](https://github.com/chouyuhan/Construction-Organization-Design/releases/latest) 下 CI 打包版（附 `.sha256` 可校验）。两者功能一致，单文件、免安装。
 2. 双击运行。程序自动在 `127.0.0.1:8765` 起本地服务，并用默认浏览器打开页面（端口被占用则自动顺延 8766、8767 …，最多试 20 个）。
-3. 页面顶部是状态机进度条（INTAKE → FACTBASE → CONFLICT → STANDARDS → OUTLINE → DRAFT → QA → ASSEMBLE → EXPORTED），左侧六个视图：
+3. 点右上角 **「⚙ 模型」** 配置模型端点（默认 `DeepSeek-V4.1-Flash` + `https://agi.tongji.edu.cn/v1`，可改思考模式、上下文长度、输出长度、图片/文字识别开关）。**API Key 存在 `%APPDATA%\ConstructionHarness\model.json`，位于仓库之外，不入 Git。**
+4. 页面是四区工作台：
 
-| 视图 | 看什么 |
+| 区域 | 内容 |
 | --- | --- |
-| **概览** | 章节数 / 总汉字数 / 事实数 / 冲突数 / 规范数 / QA 错误与警告 / 附件缩略图墙 |
-| **工程事实** | 32 条事实的可搜索表格（编号 F-0xx、取值、单位、证据来源、状态） |
-| **冲突裁定** | 9 条冲突的来源 A vs 来源 B → 人工裁定结论，严重度用色块区分 |
-| **规范清单** | 40 条现行规范（编号 S-xx、标准号、名称、用途、有效性） |
-| **章节正文** | 左列表 + 右渲染，显示每章 front-matter 的贡献类型与 Agent 编号 |
-| **质量报告** | QA 汇总卡片 + 全局一致性问题 + 每章问题清单（红=错误，黄=警告） |
+| **左栏 · 工程数据** | 勾选要喂给模型的工程数据域（事实 / 冲突 / 规范 / 进度 / 章节 / 附件）；上传 pdf、dwg、png、jpg；查看运行留痕 |
+| **中栏 · 卡片式组合** | 「当前状态 / 步骤 / 调用工具 / LAYER 1-6 工作流 / 评估与观测」五张卡实时刷新；顶部单选切换「工作流 / 思考链」；下方是对话区与输入框 |
+| **右栏 · 输出** | 「本次输出 / 编制依据 / 工程概况 / 图表用于附录」四个页签；导出设计文本与附件 1~5 的 ZIP |
+| **顶栏** | 状态机进度条（INTAKE → FACTBASE → CONFLICT → STANDARDS → OUTLINE → DRAFT → QA → ASSEMBLE → EXPORTED）+ 资料库抽屉（六个只读视图） |
 
 关闭方式：任务管理器结束 `ConstructionHarness.exe`，或 `taskkill /IM ConstructionHarness.exe /F`。重复双击不会开第二个服务——程序检测到已有实例会把浏览器指过去然后自己退出。
 
@@ -60,6 +59,8 @@
 ```powershell
 python apps\harness\backend\server.py --no-browser --port 8799
 ```
+
+> 工作台**只向模型端点发起请求**，不上传任何仓库文件；工程事实、规范等数据是本地读取后拼进提示词的。
 
 ---
 
@@ -108,12 +109,14 @@ Construction-Organization-Design/
 │
 ├── deliverables/
 │   ├── 施工组织设计.docx / .pdf        2.26 MB / 2.48 MB（PDF 125 页）
-│   └── Agent工作流使用报告.docx / .pdf  59.4 KB / 495 KB（PDF 18 页）
+│   └── Agent工作流使用报告.docx / .pdf  62.0 KB / 560 KB（PDF 19 页）
 │
 ├── apps/harness/
-│   ├── backend/server.py         本地服务：路由、数据读取、路径安全、单实例、日志（纯标准库）
-│   ├── backend/build_exe.py      PyInstaller 打包脚本
-│   ├── web/index.html            单页应用（CSS/JS 全内联，零 CDN）
+│   ├── backend/server.py         本地服务：路由、数据读取、POST 代理、SSE 事件流、路径安全、单实例、日志
+│   ├── backend/agent.py          model+harness 运行时：工具系统、上下文管理、执行编排（Agent 循环）
+│   ├── backend/config_store.py   模型配置（%APPDATA%，不入库）与 RunRecord 留痕读写
+│   ├── backend/build_exe.py      PyInstaller 打包脚本（含 PyMuPDF）
+│   ├── web/index.html            单页应用：四区工作台（CSS/JS 全内联，零 CDN）
 │   └── README.md                 工作台说明（参数、接口、打包、常见问题）
 │
 ├── tools/
@@ -124,7 +127,7 @@ Construction-Organization-Design/
 │   ├── figs/                     5 个 matplotlib 脚本 + 1 个 ezdxf 脚本 + D2 备选渲染器
 │   └── verify/                   5 个校验小工具（PDF 拆页、联系表、数汉字、裁图）
 │
-├── dist/ConstructionHarness.exe  单文件工作台（PyInstaller --onefile --noconsole）
+├── dist/ConstructionHarness.exe  单文件工作台（PyInstaller --onefile --noconsole，约 40.6 MiB）
 │
 ├── agents/prompts/               【留痕层预留】仅有 .gitkeep
 ├── contracts/                    【留痕层预留】仅有 .gitkeep
@@ -133,6 +136,8 @@ Construction-Organization-Design/
 ```
 
 > 标【留痕层预留】的目录（`runs/`、`contracts/`、`reports/`、`agents/prompts/`、`data/sources/`、`data/evidence/`）目前只有 `.gitkeep` 占位，**没有任何数据**。它们是为后续「运行留痕 / 数据契约 / 证据索引」预留的位置，README 与报告里都不把它们算作已完成的交付物。
+>
+> 工作台 v1.1 起会把**本次会话的 RunRecord** 落盘到自己的运行留痕目录（`%APPDATA%\ConstructionHarness\runs\`），字段为模型 ID、提示词哈希、上下文来源、步骤、工具调用、Token、耗时与错误，与报告 6.2 节的约定对齐。该目录位于仓库之外，不影响 `runs/` 的留痕层状态，也不入库。
 
 ---
 
@@ -166,8 +171,8 @@ Construction-Organization-Design/
 | `deliverables/施工组织设计.docx` | 成品 Word（封面 + 目录域 + 8 章 + 5 附件） | 2,373,353 B |
 | `deliverables/施工组织设计.pdf` | 成品 PDF，逐页目视校核过 | 2,604,100 B / 125 页 |
 | `deliverables/Agent工作流使用报告.docx` | 报告成品 Word | 62,322 B |
-| `deliverables/Agent工作流使用报告.pdf` | 报告成品 PDF | 568,133 B / 18 页 |
-| `dist/ConstructionHarness.exe` | 离线工作台单文件 exe | 11,650,400 B（约 11.1 MiB） |
+| `deliverables/Agent工作流使用报告.pdf` | 报告成品 PDF | 573,223 B / 19 页 |
+| `dist/ConstructionHarness.exe` | model+harness 工作台单文件 exe | 42,578,253 B（约 40.6 MiB） |
 | `qa/qa_report.json` | 质量校验结果（每章问题清单 + 全局一致性） | 21,417 B |
 
 12 张 PNG 合计 2,427,865 B（约 2.3 MB），每张另有同尺寸 SVG 便于无损缩放；附件 1 的 `.dxf` 可在 AutoCAD / QCAD / LibreCAD 中打开并增量修改。
@@ -259,7 +264,7 @@ python tools\build_docx.py --report
 # 5) Word → PDF（需要本机装 Microsoft Word）
 python tools\build_pdf.py
 
-# 6) 打包离线工作台
+# 6) 打包工作台 exe
 python apps\harness\backend\build_exe.py
 ```
 
@@ -292,7 +297,7 @@ python tools\verify\count_words.py      # 逐章全文/正文两个口径 + 合�
 诚实列在下面，不藏：
 
 1. **exe 端的 QA 规则与脚本端曾不一致**。`tools/qa_check.py` 早已加上「废止/替代/作废/不再执行」否定语境白名单，但打包进 exe 的 `server.py` 一度只查字数与贡献标注，导致 exe 页面显示 3 条脚本端并不存在的误报；同时行号按剥离 front-matter 后的正文计算，ch01 报「第 95 行」而实际在文件第 104 行（差 9 行 = front-matter 行数）。两处缺陷已定位并修复（规则表对齐 + 行号偏移补偿），`/api/chapters` 复测 ch01 问题数为 0、行号等于文件真实行号。
-2. **`runs/` 只有 `.gitkeep`，没有 RunRecord**。`run_id` 只是字符串标识，无法反查模型版本、提示词、耗时或 Token 消耗。这是留痕缺陷，报告 4.2 节已如实列为不足。
+2. ~~**`runs/` 只有 `.gitkeep`，没有 RunRecord**。`run_id` 只是字符串标识，无法反查模型版本、提示词、耗时或 Token 消耗。~~ —— 部分修复：工作台 v1.1 已实现 model+harness 运行时，每次对话都会落盘 RunRecord（模型 ID、提示词哈希、上下文来源、步骤、工具调用、Token、耗时、错误）到 `%APPDATA%\ConstructionHarness\runs\`。**仍存缺口的是历史章节**：11 份正文的 front-matter 里 `run_id` 仍只是标签（`RUN-20261213-003` 等），当次运行的模型版本、提示词与 Token 无从反查。
 3. **`contracts/`、`agents/prompts/`、`data/sources/`、`data/evidence/` 同样只有 `.gitkeep`（占位，无内容）**。数据契约与证据索引目前以 `docs/写作规范与事实基线.md` 的表格形式存在，没有落成独立的契约文件。
 4. **报告第 5 章的两项「改进方向」是方案，不是已执行的实验**：严格对照实验（同任务下 Agent 独立完成 vs 人机协同的质量/耗时对比）没有做；独立红队评审没有做，只落地了规则化的 QA 脚本。文中已逐处标注「方案」。
 5. ~~`tools/verify/` 下 5 个脚本把仓库根写死成作者本机绝对路径~~ —— 已修：5 个脚本改为从自身位置推导仓库根（`tools/verify/` 上两级），可用环境变量 `COD_ROOT` 覆盖。换机器直接能跑。
