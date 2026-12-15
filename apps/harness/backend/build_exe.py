@@ -5,6 +5,7 @@
     python apps/harness/backend/build_exe.py
     python apps/harness/backend/build_exe.py --clean      # 先清掉 build/ dist/
     python apps/harness/backend/build_exe.py --no-data    # 不打包数据（只带前端）
+    python apps/harness/backend/build_exe.py --no-pdf     # 不打包 PyMuPDF（PDF 仅登记不解析）
 
 产物：
     <仓库根>\\dist\\ConstructionHarness.exe
@@ -13,6 +14,9 @@
   * Windows 下 --add-data 的分隔符是分号 "源;目标"；
   * --noconsole 无控制台运行，日志写 %APPDATA%\\ConstructionHarness\\server.log；
   * 数据以「只读快照」打进 exe；运行时若 exe 同目录或 --data-dir 有数据，优先用外部的。
+  * PyMuPDF（可选）用于解析上传的 PDF；带上它 exe 会从约 12 MB 涨到约 30 MB。
+    server.py 里 import 已用 try/except 兜底，缺 PyMuPDF 只会让 PDF 降级为
+    「仅登记不解析」，不影响服务启动。
 """
 import argparse
 
@@ -38,7 +42,24 @@ ENTRY = os.path.join(HERE, 'server.py')
 WEB = os.path.join(HARNESS, 'web')
 
 # 要一并打进 exe 的仓库数据目录
-DATA_DIRS = ['data', 'chapters', 'qa', 'attachments', 'runs']
+# deliverables 也要打进去，否则 exe 单独分发时「导出设计文本」按钮拿不到 docx/pdf。
+DATA_DIRS = ['data', 'chapters', 'qa', 'attachments', 'runs', 'deliverables']
+
+# 打包时排除的模块：工作台用不到，但会被 PyInstaller 的静态分析顺着
+# pymupdf → table → pandas → scipy → numpy → IPython 拖进来。
+EXCLUDE_MODULES = [
+    # 科学计算栈（经 pandas/scipy 牵入）
+    'pandas', 'scipy', 'numpy',
+    # 交互式解释器生态（经 IPython 牵入）
+    'IPython', 'ipykernel', 'ipywidgets', 'jupyter_client', 'comm',
+    'notebook', 'nbformat', 'nbconvert', 'jupyter_core',
+    # 绘图与图像（经 matplotlib/PIL 牵入）
+    'matplotlib', 'PIL', 'matplotlib_inline',
+    # Qt 绑定：同时装了 PyQt5 与 PySide6 会让 PyInstaller 直接报错
+    'PyQt5', 'PySide6', 'tkinter',
+    # 交互式开发辅助
+    'Cython', 'jedi', 'parso', 'IPython.core',
+]
 
 # 中转目录：必须与 dist 同一个卷（这样最后一步是「同卷改名」而不是「跨卷复制」）。
 # 放在仓库上一级，是为了避开本仓库目录树可能带有的 Low 完整性标签——见 stage_and_install()。
@@ -47,7 +68,7 @@ DATA_DIRS = ['data', 'chapters', 'qa', 'attachments', 'runs']
 STAGE = os.path.join(os.path.dirname(os.path.dirname(REPO)), '.cod_dist_stage')
 
 
-def build_cmd(include_data, distpath):
+def build_cmd(include_data, distpath, include_pdf=True):
     """拼装 PyInstaller 命令行；distpath 指向中转目录，不直接写进仓库。"""
     cmd = [
         sys.executable, '-m', 'PyInstaller',
@@ -69,6 +90,23 @@ def build_cmd(include_data, distpath):
                 cmd += ['--add-data', src + os.pathsep + name]
             else:
                 print('[warn] 数据目录不存在，跳过: ' + src)
+    if include_pdf:
+        # PyMuPDF 的二进制扩展是动态加载的，必须显式声明 hidden import。
+        #
+        # 为什么要排除一大票科学计算包：pymupdf/__init__.py 里有 `from .table import
+        # find_tables`，而 table.py 里 `import pandas as pd`。这两句在运行时都是惰性的
+        # （只在调用对应函数时才 import），但 PyInstaller 做的是静态分析，会顺着它们
+        # 把 pandas → scipy → numpy → IPython 整条链拖进 exe，体积从 12 MB 涨到 150 MB。
+        # 本工作台只用 PyMuPDF 抽 PDF 的文字（open / load_page / get_text / page_count），
+        # 这条链上的包一个都用不到，故全部排除。
+        cmd += [
+            '--hidden-import', 'pymupdf',
+            '--hidden-import', 'pymupdf._mupdf',
+            '--hidden-import', 'pymupdf._extra',
+            '--hidden-import', 'pymupdf.mupdf',
+        ]
+        for mod in EXCLUDE_MODULES:
+            cmd += ['--exclude-module', mod]
     cmd.append(ENTRY)
     return cmd
 
@@ -114,6 +152,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='打包 ConstructionHarness 单文件 exe')
     parser.add_argument('--clean', action='store_true', help='打包前清空 build/ 与 dist/ 中的旧产物')
     parser.add_argument('--no-data', action='store_true', help='不打包 data/chapters 等数据目录')
+    parser.add_argument('--no-pdf', action='store_true', help='不打包 PyMuPDF（PDF 仅登记不解析，exe 更小）')
     args = parser.parse_args(argv)
 
     if not os.path.isfile(ENTRY):
@@ -130,9 +169,10 @@ def main(argv=None):
                 shutil.rmtree(path, ignore_errors=True)
 
     os.makedirs(STAGE, exist_ok=True)
-    cmd = build_cmd(not args.no_data, STAGE)
+    cmd = build_cmd(not args.no_data, STAGE, include_pdf=not args.no_pdf)
     print('[build] 仓库根: ' + REPO)
     print('[build] 中转目录: ' + STAGE)
+    print('[build] PyMuPDF: ' + ('包含（PDF 可解析）' if not args.no_pdf else '不包含（PDF 仅登记）'))
     print('[build] 执行: ' + ' '.join('"%s"' % c if ' ' in c else c for c in cmd))
     code = subprocess.call(cmd, cwd=REPO)
     if code != 0:
